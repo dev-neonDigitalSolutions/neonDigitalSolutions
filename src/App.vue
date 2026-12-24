@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import logo from './assets/neon_logo_dark_bg_exact_icon.png'
+import ServicesOverview from './components/ServicesOverview.vue'
 
 const menuOpen = ref(false)
 const servicesOpen = ref(false)
@@ -9,14 +10,79 @@ const activeNav = ref('Home')
 const navLinksEl = ref(null)
 const hoveredNav = ref(null)
 const navLayoutVersion = ref(0)
+const services = [
+  {
+    slug: 'web-design-development', title: 'Web Design & Development', icon: 'code', group: 'Build & Sell',
+    summary: 'Websites and web apps, built to load fast.',
+    tags: ['Company websites', 'Web applications', 'UI/UX design'],
+    heroLead: 'Websites that turn visitors into', heroHighlight: 'customers',
+    heroCopy: 'If your website looks dated, loads slowly or confuses people, they leave and buy somewhere else. We design and build fast, clear websites and web apps that earn trust and bring in enquiries and sales.',
+    features: ['Responsive design for every screen', 'Fast, optimized pages', 'Clear calls to action', 'Easy to update and manage'],
+  },
+  {
+    slug: 'digital-marketing', title: 'Digital Marketing', icon: 'trend', group: 'Grow',
+    summary: 'Ads and campaigns that grow your business.',
+    tags: ['Google & Meta Ads', 'Social media', 'SEO & analytics'],
+    heroLead: 'Digital marketing that helps your business', heroHighlight: 'grow',
+    heroCopy: 'Reach the right people with thoughtful campaigns, useful content, and clear performance insights built around your goals.',
+    features: ['Google and Meta Ads', 'Social media marketing', 'Conversion optimization', 'Web analytics and SEO'],
+  },
+  {
+    slug: 'creative-design-content', title: 'Creative Design & Content', icon: 'layers', group: 'Create',
+    summary: 'Creative that makes your brand memorable.',
+    tags: ['Graphic design', 'Video production', 'Brand identity'],
+    heroLead: 'Creative design that makes your brand', heroHighlight: 'memorable',
+    heroCopy: 'Build a consistent brand experience with purposeful design, engaging content, and creative made for the people you want to reach.',
+    features: ['Brand identity and visual systems', 'UI/UX design', 'Creative content', 'Graphic and video production'],
+  },
+  {
+    slug: 'software-development', title: 'Software Development', icon: 'screen', group: 'Build & Sell',
+    summary: 'Custom tools shaped around your workflow.',
+    tags: ['Business software', 'CMS', 'Dashboards'],
+    heroLead: 'Custom software built around', heroHighlight: 'your business',
+    heroCopy: 'Simplify complex work with dependable software, dashboards, and management systems designed around how your team operates.',
+    features: ['Custom business software', 'Content management systems', 'E-commerce dashboards', 'Workflow management tools'],
+  },
+  {
+    slug: 'domain-web-hosting', title: 'Domain & Web Hosting', icon: 'server', group: 'Build & Sell',
+    summary: 'A dependable home for your website.',
+    tags: ['Domain registration', 'Hosting', 'Deployment'],
+    heroLead: 'A reliable home for', heroHighlight: 'your website',
+    heroCopy: 'Get the essentials in place with domain registration, dependable hosting, and a smooth website deployment process.',
+    features: ['Domain registration', 'Hosting setup', 'Website deployment', 'Ongoing technical support'],
+  },
+]
+const overviewServices = [
+  { number: '01', title: 'Digital Marketing', description: 'Strategic marketing that helps your business reach the right audience and generate growth.', features: ['Social Media Marketing', 'Google Ads', 'SEO'], icon: 'trend', destination: services[1] },
+  { number: '02', title: 'Web Design & Development', description: 'Modern, responsive websites designed to strengthen your online presence.', features: ['Website Design', 'Web Development', 'CMS Integration'], icon: 'code', destination: services[0] },
+  { number: '03', title: 'Creative Design & Content', description: 'Creative visuals and engaging content that build a recognizable brand.', features: ['Branding', 'Graphic Design', 'Video Content'], icon: 'layers', destination: services[2] },
+  { number: '04', title: 'Software Development', description: 'Custom digital solutions that simplify business operations and workflows.', features: ['Business Software', 'Web Applications', 'E-commerce Solutions'], icon: 'screen', destination: services[3] },
+  { number: '05', title: 'Domain & Web Hosting', description: 'Reliable domain registration and hosting solutions for your online presence.', features: ['Domain Registration', 'Web Hosting', 'Website Deployment'], icon: 'server', destination: services[4] },
+]
+const activeService = ref(readServiceFromPath())
+watch(activeService, async (service) => {
+  if (service) return
+  await nextTick()
+  document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((element) => observer?.observe(element))
+}, { flush: 'post' })
+const serviceGroups = ['Build & Sell', 'Grow', 'Create']
+const groupedServices = computed(() => serviceGroups.map((group) => ({
+  name: group,
+  items: services.filter((service) => service.group === group),
+})))
 let observer
+let servicesCloseTimer
 const indicatorStyle = computed(() => {
   navLayoutVersion.value
   const current = hoveredNav.value || activeNav.value
   const item = navLinksEl.value?.querySelector(`[data-nav-item="${current}"]`)
-  if (!item) return { opacity: 0 }
-  const width = Math.min(20, Math.max(12, item.offsetWidth - 16))
-  return { width: `${width}px`, transform: `translateX(${item.offsetLeft + (item.offsetWidth - width) / 2}px)`, opacity: 1 }
+  const nav = navLinksEl.value
+  if (!item || !nav) return { opacity: 0 }
+  const itemRect = item.getBoundingClientRect()
+  const navRect = nav.getBoundingClientRect()
+  const width = Math.min(20, Math.max(12, itemRect.width - 16))
+  const left = itemRect.left - navRect.left + (itemRect.width - width) / 2
+  return { width: `${width}px`, transform: `translateX(${left}px)`, opacity: 1 }
 })
 function updateScrollState() {
   isScrolled.value = window.scrollY > 36
@@ -26,27 +92,84 @@ function scrollToTop() {
 }
 
 function closeMenu() {
+  cancelServicesClose()
   menuOpen.value = false
   servicesOpen.value = false
+  hoveredNav.value = null
 }
 function navigateTo(item) {
+  if (item === 'Home' && activeService.value) {
+    window.history.pushState({}, '', '/')
+    activeService.value = null
+    document.title = 'Neon Digital Solutions | Build. Grow. Scale.'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   activeNav.value = item
   closeMenu()
 }
+function readServiceFromPath() {
+  if (typeof window === 'undefined') return null
+  const slug = window.location.pathname.match(/^\/services\/([^/]+)/)?.[1]
+  return services.find((service) => service.slug === slug) ?? null
+}
+function openService(service) {
+  window.history.pushState({}, '', `/services/${service.slug}`)
+  activeService.value = service
+  activeNav.value = 'Services'
+  closeMenu()
+  document.title = `${service.title} | Neon Digital Solutions`
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+function syncRoute() {
+  activeService.value = readServiceFromPath()
+  activeNav.value = activeService.value ? 'Services' : 'Home'
+}
+function closeServices() {
+  window.clearTimeout(servicesCloseTimer)
+  servicesCloseTimer = undefined
+  servicesOpen.value = false
+  hoveredNav.value = null
+}
+function cancelServicesClose() {
+  window.clearTimeout(servicesCloseTimer)
+  servicesCloseTimer = undefined
+}
+function scheduleServicesClose() {
+  cancelServicesClose()
+  servicesCloseTimer = window.setTimeout(closeServices, 220)
+}
+function hoverServices() {
+  cancelServicesClose()
+  if (window.matchMedia('(hover: hover)').matches) {
+    servicesOpen.value = true
+    setHoveredNav('Services')
+  }
+}
+function toggleServices() {
+  if (servicesOpen.value) {
+    closeServices()
+    return
+  }
+  activeNav.value = 'Services'
+  servicesOpen.value = true
+}
 function setHoveredNav(item) {
+  if (item !== 'Services' && servicesOpen.value) closeServices()
   hoveredNav.value = item
 }
 function clearHoveredNav() {
-  hoveredNav.value = null
+  if (!servicesOpen.value) hoveredNav.value = null
 }
 function updateNavLayout() {
   navLayoutVersion.value += 1
 }
 
 onMounted(() => {
+  if (activeService.value) document.title = `${activeService.value.title} | Neon Digital Solutions`
   updateScrollState()
   window.addEventListener('scroll', updateScrollState, { passive: true })
   window.addEventListener('resize', updateNavLayout)
+  window.addEventListener('popstate', syncRoute)
   observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -62,14 +185,16 @@ onUnmounted(() => {
   observer?.disconnect()
   window.removeEventListener('scroll', updateScrollState)
   window.removeEventListener('resize', updateNavLayout)
+  window.removeEventListener('popstate', syncRoute)
+  cancelServicesClose()
 })
 </script>
 
 <template>
-  <main>
+  <main :class="{ 'home-page': !activeService }">
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
-    <header class="site-header">
+    <header class="site-header" :class="{ 'mega-open': servicesOpen }" @keydown.esc="closeServices">
       <nav class="navbar" :class="{ 'navbar-scrolled': isScrolled }" aria-label="Main navigation">
         <a class="brand" href="#home" aria-label="Neon Digital Solutions home" @click="closeMenu">
           <img :src="logo" alt="Neon Digital Solutions" />
@@ -78,17 +203,11 @@ onUnmounted(() => {
           <span></span><span></span><span></span>
         </button>
         <div ref="navLinksEl" class="nav-links" :class="{ 'menu-open': menuOpen }" @mouseleave="clearHoveredNav">
-          <a class="nav-link" :class="{ active: activeNav === 'Home' }" data-nav-item="Home" href="#home" @mouseenter="setHoveredNav('Home')" @click="navigateTo('Home')">Home</a>
-          <div class="services-menu" @mouseenter="servicesOpen = true; setHoveredNav('Services')" @mouseleave="servicesOpen = false">
-            <button class="nav-link services-trigger" :class="{ active: activeNav === 'Services' || servicesOpen }" data-nav-item="Services" type="button" :aria-expanded="servicesOpen" @click="activeNav = 'Services'; servicesOpen = !servicesOpen">
+          <a class="nav-link" :class="{ active: activeNav === 'Home' }" data-nav-item="Home" href="/" @mouseenter="setHoveredNav('Home')" @click.prevent="navigateTo('Home')">Home</a>
+          <div class="services-menu" @mouseenter="hoverServices" @mouseleave="scheduleServicesClose">
+            <button class="nav-link services-trigger" :class="{ active: activeNav === 'Services' || servicesOpen }" data-nav-item="Services" type="button" :aria-expanded="servicesOpen" @click="toggleServices">
               Services <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </button>
-            <div class="dropdown" :class="{ 'dropdown-open': servicesOpen }">
-              <a href="#quick-links" @click="navigateTo('Services')">Website Development</a>
-              <a href="#quick-links" @click="navigateTo('Services')">Custom Software</a>
-              <a href="#quick-links" @click="navigateTo('Services')">Digital Marketing</a>
-              <a href="#quick-links" @click="navigateTo('Services')">Web Analytics</a>
-            </div>
           </div>
           <a class="nav-link" :class="{ active: activeNav === 'Work' }" data-nav-item="Work" href="#quick-links" @mouseenter="setHoveredNav('Work')" @click="navigateTo('Work')">Work</a>
           <a class="nav-link" :class="{ active: activeNav === 'About' }" data-nav-item="About" href="#quick-links" @mouseenter="setHoveredNav('About')" @click="navigateTo('About')">About</a>
@@ -98,43 +217,117 @@ onUnmounted(() => {
         </div>
         <a class="nav-cta" href="#quick-links" @click="navigateTo('Contact')">Get in Touch <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
       </nav>
+      <div v-if="servicesOpen" class="services-backdrop" @click="closeServices"></div>
+      <section v-if="servicesOpen" class="services-panel" aria-label="Explore services" @mouseenter="cancelServicesClose" @mouseleave="scheduleServicesClose" @click.stop>
+        <div v-for="group in groupedServices" :key="group.name" class="service-group">
+          <h2>{{ group.name }}</h2>
+          <a v-for="service in group.items" :key="service.slug" class="service-option" :href="`/services/${service.slug}`" @click.prevent="openService(service)">
+            <span class="service-option-icon">
+              <svg v-if="service.icon === 'code'" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+              <svg v-else-if="service.icon === 'trend'" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 7-7 4 4 7-8M15 6h6v6"/></svg>
+              <svg v-else-if="service.icon === 'layers'" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+              <svg v-else-if="service.icon === 'screen'" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4m-3-8 2-2-2-2m6 4-2-2 2-2"/></svg>
+              <svg v-else viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="6" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="16" width="16" height="5" rx="1.5"/></svg>
+            </span>
+            <span class="service-option-copy"><strong>{{ service.title }}</strong><small>{{ service.summary }}</small><span class="service-tags"><i v-for="tag in service.tags" :key="tag">{{ tag }}</i></span></span>
+            <span class="service-option-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <aside class="services-promo">
+          <span class="promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></span>
+          <h2>Not sure what you need?</h2>
+          <p>Tell us what you want to achieve and we’ll help you find the right services.</p>
+          <a class="promo-primary" href="/#quick-links" @click="closeMenu">Explore our services <span aria-hidden="true">→</span></a>
+          <a class="promo-secondary" href="/#quick-links" @click="closeMenu">Get in touch</a>
+        </aside>
+      </section>
     </header>
 
-    <section id="home" class="hero" aria-labelledby="hero-title">
+    <section v-if="!activeService" id="home" class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
-        <div class="eyebrow reveal" data-reveal><span></span> Digital Growth &amp; Creative Agency</div>
-        <h1 id="hero-title" class="reveal" data-reveal><span>Digital Marketing. Websites.</span><br /><em>Creative That Grows</em><br /><span>Your Business.</span></h1>
-        <p class="hero-copy reveal" data-reveal>We help businesses grow through strategic digital marketing, professional web design and development, engaging creative content, and impactful graphic design.</p>
+        <div class="eyebrow reveal" data-reveal><span></span> Digital Solutions for Growing Businesses</div>
+        <h1 id="hero-title" class="reveal" data-reveal><span>Digital Solutions</span><br /><em>for Business Growth</em></h1>
+        <p class="hero-copy reveal" data-reveal>We help businesses grow through strategic digital marketing, modern web design, custom software, and creative solutions built around their goals.</p>
         <div class="hero-actions reveal" data-reveal>
           <a class="button button-primary" href="#quick-links">Explore Our Services <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
           <a class="button button-secondary" href="#quick-links">View Our Work</a>
         </div>
-        <div class="hero-note reveal" data-reveal><span class="note-line"></span> Strategy · Design · Marketing · Growth <span class="note-line"></span></div>
+        <div class="hero-note reveal" data-reveal><span class="note-line"></span> Strategy · Technology · Marketing · Creativity · Growth <span class="note-line"></span></div>
       </div>
       <div id="quick-links" class="quick-links" aria-label="Our services">
-        <a class="quick-card quick-card-featured reveal" data-reveal href="#quick-links">
-          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-7-7 18-3-8-8-3Z"/><path d="m11 14 5-5"/></svg></span>
-          <span class="card-copy"><strong>Digital Marketing</strong><small>Reach the right audience and grow your business.</small></span>
-          <span class="card-arrow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
+        <a class="quick-card quick-card-featured reveal" data-reveal :href="`/services/${services[1].slug}`" @click.prevent="openService(services[1])">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 13-5v14L3 14v-4Z"/><path d="M7 15l2 5h4l-2-4M19 9a4 4 0 0 0 0 6"/></svg></span>
+          <span class="card-copy"><strong>Digital Marketing</strong><small class="card-description">Reach the right people and grow your business.</small></span>
+          <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
-        <a class="quick-card reveal" data-reveal href="#quick-links">
+        <a class="quick-card reveal" data-reveal :href="`/services/${services[0].slug}`" @click.prevent="openService(services[0])">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
-          <span class="card-copy"><strong>Web Design &amp; Development</strong><small>Modern, fast and business-focused websites.</small></span>
+          <span class="card-copy"><strong>Web Design &amp; Development</strong><small class="card-description">Fast, modern websites built around your goals.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
-        <a class="quick-card reveal" data-reveal href="#quick-links">
-          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9.5a2.2 2.2 0 1 1 3.7 1.6c-1.2 1.1-1.7 1.4-1.7 2.9M12 17.5h.01"/></svg></span>
-          <span class="card-copy"><strong>Creative Content</strong><small>Engaging content that connects and converts.</small></span>
+        <a class="quick-card reveal" data-reveal :href="`/services/${services[2].slug}`" @click.prevent="openService(services[2])">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg></span>
+          <span class="card-copy"><strong>Creative Design &amp; Content</strong><small class="card-description">Creative content that makes your brand stand out.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
-        <a class="quick-card reveal" data-reveal href="#quick-links">
+        <a class="quick-card reveal" data-reveal :href="`/services/${services[2].slug}`" @click.prevent="openService(services[2])">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
-          <span class="card-copy"><strong>Creative Design</strong><small>Visuals that strengthen your brand.</small></span>
+          <span class="card-copy"><strong>Software Development</strong><small class="card-description">Useful software designed for how you work.</small></span>
+          <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
+        </a>
+        <a class="quick-card reveal" data-reveal :href="`/services/${services[4].slug}`" @click.prevent="openService(services[4])">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="6" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="16" width="16" height="5" rx="1.5"/><path d="M7 6h.01M7 12.5h.01M7 18.5h.01M10 6h7M10 12.5h7M10 18.5h7"/></svg></span>
+          <span class="card-copy"><strong>Domain &amp; Web Hosting</strong><small class="card-description">Reliable domains, hosting, and deployment.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
       </div>
       <div class="hero-bottom"><span>Digital solutions for growing businesses.</span><span class="bottom-mark"><i></i><i></i><i></i></span><span>Dhaka · Working globally</span></div>
     </section>
+    <section v-else class="service-detail-hero" aria-labelledby="service-title">
+      <div class="service-detail-grid">
+        <div class="service-detail-copy">
+          <nav class="service-breadcrumb" aria-label="Breadcrumb">
+            <a href="/" @click.prevent="navigateTo('Home')">Home</a><span>/</span>
+            <button type="button" @click="servicesOpen = true">Services</button><span>/</span>
+            <span aria-current="page">{{ activeService.title }}</span>
+          </nav>
+          <div class="eyebrow"><span></span>{{ activeService.group }} service</div>
+          <h1 id="service-title"><span>{{ activeService.heroLead }}</span> <span class="service-heading-accent">{{ activeService.heroHighlight }}</span></h1>
+          <p class="service-detail-description">{{ activeService.heroCopy }}</p>
+          <div class="service-detail-actions">
+            <a class="button button-primary" href="/#quick-links">Explore all services <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
+            <a class="button button-secondary" href="/" @click="navigateTo('Home')">Back to home</a>
+          </div>
+          <ul class="service-proof-list" aria-label="Service benefits">
+            <li v-for="feature in activeService.features.slice(0, 3)" :key="feature"><span aria-hidden="true">✓</span>{{ feature }}</li>
+          </ul>
+        </div>
+        <div class="service-visual" aria-label="Service overview">
+          <article class="service-checklist">
+            <div class="service-visual-heading"><span class="visual-dots"><i></i><i></i><i></i></span><span>{{ activeService.slug }}.plan</span></div>
+            <h2>What we can help with</h2>
+            <ul>
+              <li v-for="(feature, index) in activeService.features" :key="feature"><span class="check-number">0{{ index + 1 }}</span><span class="check-mark">✓</span>{{ feature }}</li>
+            </ul>
+            <span class="included-pill"><i></i> Planned around your goals</span>
+          </article>
+          <div class="service-visual-side">
+            <article class="service-team-card">
+              <span class="side-card-mark" aria-hidden="true">✳</span>
+              <h2>One team, from idea to launch</h2>
+              <p>Strategy, development, and ongoing support in one place.</p>
+              <div class="service-stage-list"><span>Plan</span><span>Build</span><span>Grow</span></div>
+            </article>
+            <article class="service-scope-card">
+              <span class="scope-icon" aria-hidden="true">↗</span>
+              <h2>Built for your goals</h2>
+              <div class="scope-tags"><span v-for="tag in activeService.tags" :key="tag">{{ tag }}</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <ServicesOverview v-if="!activeService" :items="overviewServices" @select="openService" />
     <aside class="floating-actions" aria-label="Quick actions">
       <a class="float-action float-contact" href="#quick-links" aria-label="Contact Neon Digital Solutions" title="Contact us">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 4v-4.3A2.5 2.5 0 0 1 4 13.5Z"/><path d="M8 8h8M8 11.5h5"/></svg>
