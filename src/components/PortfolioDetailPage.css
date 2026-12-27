@@ -1,0 +1,29 @@
+.portfolio-detail-page{position:relative;z-index:1;min-height:calc(100svh - 95px);padding:28px 7.5% 100px;color:var(--color-white)}
+.portfolio-detail-breadcrumb{display:flex;align-items:center;justify-content:center;gap:10px;color:rgba(168,181,170,.68);font-size:11px}
+.portfolio-detail-breadcrumb a{transition:color .2s ease}.portfolio-detail-breadcrumb a:hover{color:var(--color-primary)}
+.portfolio-detail-breadcrumb [aria-current]{max-width:220px;overflow:hidden;color:var(--color-primary);text-overflow:ellipsis;white-space:nowrap}
+.portfolio-detail-layout{display:grid;width:min(1320px,100%);grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);align-items:center;gap:clamp(40px,7vw,100px);margin:48px auto 0}
+.portfolio-detail-art{position:relative;min-height:470px;overflow:hidden;border:1px solid rgba(181,230,0,.22);border-radius:24px;background:radial-gradient(ellipse at 50% 52%,rgba(181,230,0,.14),transparent 58%),linear-gradient(145deg,#0a2a1c,#04150e);box-shadow:0 28px 70px rgba(0,0,0,.3)}
+.portfolio-detail-art .service-showcase-art{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;overflow:hidden;border-radius:0;background:transparent}
+.portfolio-detail-art .service-art-grid{background-size:30px 30px}.portfolio-detail-art .service-art-badge,.portfolio-detail-art .service-art-counter{display:none}
+.portfolio-detail-art .service-art-illustration{inset:0;width:100%;height:100%;transform:scale(1.08)}
+.portfolio-detail-index{position:absolute;top:18px;left:18px;z-index:2;padding:8px 12px;border:1px solid rgba(181,230,0,.28);border-radius:20px;background:rgba(4,27,18,.82);color:var(--color-primary);font-size:9px;font-weight:800;letter-spacing:.15em;backdrop-filter:blur(8px)}
+.portfolio-detail-copy{min-width:0}
+.portfolio-detail-category{color:var(--color-primary);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.portfolio-detail-copy h1{margin:13px 0 0;color:var(--color-white);font-family:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif;font-size:clamp(42px,5vw,66px);font-weight:700;line-height:1.04;letter-spacing:-.05em}
+.portfolio-detail-copy>p{margin:16px 0 0;color:var(--color-muted);font-size:16px;line-height:1.7}
+.portfolio-detail-copy>.portfolio-detail-lead{color:var(--color-white);font-size:19px;line-height:1.55}
+.portfolio-detail-divider{height:1px;margin:27px 0 22px;background:linear-gradient(90deg,rgba(181,230,0,.55),rgba(181,230,0,.06))}
+.portfolio-detail-copy h2{margin:0;color:var(--color-white);font-family:'DM Sans',Inter,ui-sans-serif,system-ui,sans-serif;font-size:18px;font-weight:700}
+.portfolio-detail-copy ul{display:grid;gap:10px;margin:15px 0 0;padding:0;list-style:none}
+.portfolio-detail-copy li{display:flex;align-items:center;gap:12px;color:rgba(245,247,242,.84);font-size:13px}
+.portfolio-detail-copy li span{color:var(--color-primary);font-size:10px;font-weight:800;letter-spacing:.1em}
+.portfolio-detail-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}.portfolio-detail-tags span{padding:6px 10px;border:1px solid rgba(168,181,170,.15);border-radius:16px;background:rgba(4,27,18,.55);color:var(--color-muted);font-size:10px}
+.portfolio-detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+.portfolio-detail-actions button{min-height:43px;padding:0 17px;border-radius:24px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:transform .25s ease,background .25s ease,border-color .25s ease,color .25s ease}
+.portfolio-detail-primary{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--color-primary);background:var(--color-primary);color:var(--color-background)}
+.portfolio-detail-primary:hover{transform:translateY(-2px);background:#c8f51b}
+.portfolio-detail-back{border:1px solid rgba(168,181,170,.24);background:transparent;color:var(--color-muted)}
+.portfolio-detail-back:hover{transform:translateY(-2px);border-color:rgba(181,230,0,.55);color:var(--color-white)}
+@media(max-width:850px){.portfolio-detail-page{padding-inline:6%}.portfolio-detail-layout{grid-template-columns:1fr;gap:30px;margin-top:35px}.portfolio-detail-art{min-height:400px}.portfolio-detail-copy{max-width:680px}}
+@media(max-width:560px){.portfolio-detail-page{padding:22px 6% 75px}.portfolio-detail-art{min-height:290px;border-radius:18px}.portfolio-detail-copy h1{font-size:clamp(39px,10vw,54px)}.portfolio-detail-copy>.portfolio-detail-lead{font-size:17px}.portfolio-detail-copy>p{font-size:15px}}

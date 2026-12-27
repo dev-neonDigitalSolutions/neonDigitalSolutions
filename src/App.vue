@@ -2,10 +2,18 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import logo from './assets/neon_logo_dark_bg_exact_icon.png'
 import ServicesOverview from './components/ServicesOverview.vue'
+import WhyChooseUs from './components/WhyChooseUs.vue'
+import WorkShowcase from './components/WorkShowcase.vue'
+import PortfolioPage from './components/PortfolioPage.vue'
+import PortfolioDetailPage from './components/PortfolioDetailPage.vue'
+import ProcessSection from './components/ProcessSection.vue'
+import PartnershipSection from './components/PartnershipSection.vue'
+import { portfolioProjects } from './data/portfolio.js'
 
 const menuOpen = ref(false)
 const servicesOpen = ref(false)
 const isScrolled = ref(false)
+const showBackToTop = ref(false)
 const activeNav = ref('Home')
 const navLinksEl = ref(null)
 const hoveredNav = ref(null)
@@ -59,6 +67,8 @@ const overviewServices = [
   { number: '04', title: 'Software Development', description: 'Custom digital solutions that simplify business operations and workflows.', features: ['Business Software', 'Web Applications', 'E-commerce Solutions'], icon: 'screen', destination: services[3] },
   { number: '05', title: 'Domain & Web Hosting', description: 'Reliable domain registration and hosting solutions for your online presence.', features: ['Domain Registration', 'Web Hosting', 'Website Deployment'], icon: 'server', destination: services[4] },
 ]
+const activePortfolio = ref(readPortfolioFromPath())
+const activePortfolioProject = ref(readPortfolioProjectFromPath())
 const activeService = ref(readServiceFromPath())
 watch(activeService, async (service) => {
   if (service) return
@@ -86,6 +96,10 @@ const indicatorStyle = computed(() => {
 })
 function updateScrollState() {
   isScrolled.value = window.scrollY > 36
+  const hero = document.querySelector('.home-page .hero')
+  showBackToTop.value = hero
+    ? hero.getBoundingClientRect().bottom <= Math.min(120, window.innerHeight * 0.2)
+    : isScrolled.value
 }
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -98,9 +112,11 @@ function closeMenu() {
   hoveredNav.value = null
 }
 function navigateTo(item) {
-  if (item === 'Home' && activeService.value) {
+  if (item === 'Home' && (activeService.value || activePortfolio.value)) {
     window.history.pushState({}, '', '/')
     activeService.value = null
+    activePortfolio.value = false
+    activePortfolioProject.value = null
     document.title = 'Neon Digital Solutions | Build. Grow. Scale.'
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -112,9 +128,40 @@ function readServiceFromPath() {
   const slug = window.location.pathname.match(/^\/services\/([^/]+)/)?.[1]
   return services.find((service) => service.slug === slug) ?? null
 }
+function readPortfolioFromPath() {
+  if (typeof window === 'undefined') return false
+  return /^\/portfolio(?:\/|$)/.test(window.location.pathname)
+}
+function readPortfolioProjectFromPath() {
+  if (typeof window === 'undefined') return null
+  const slug = window.location.pathname.match(/^\/portfolio\/([^/]+)/)?.[1]
+  return portfolioProjects.find((project) => project.slug === slug) ?? null
+}
+function openPortfolio(project = null) {
+  window.history.pushState({}, '', project ? `/portfolio/${project.slug}` : '/portfolio')
+  activeService.value = null
+  activePortfolio.value = true
+  activePortfolioProject.value = project
+  activeNav.value = 'Work'
+  closeMenu()
+  document.title = project ? `${project.title} | Neon Digital Solutions` : 'Portfolio | Neon Digital Solutions'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+function openPortfolioProject(project) {
+  openPortfolio(project)
+}
+function returnFromPortfolio(destination) {
+  if (destination === 'home') {
+    navigateTo('Home')
+    return
+  }
+  openPortfolio()
+}
 function openService(service) {
   window.history.pushState({}, '', `/services/${service.slug}`)
   activeService.value = service
+  activePortfolio.value = false
+  activePortfolioProject.value = null
   activeNav.value = 'Services'
   closeMenu()
   document.title = `${service.title} | Neon Digital Solutions`
@@ -122,7 +169,16 @@ function openService(service) {
 }
 function syncRoute() {
   activeService.value = readServiceFromPath()
-  activeNav.value = activeService.value ? 'Services' : 'Home'
+  activePortfolio.value = readPortfolioFromPath()
+  activePortfolioProject.value = readPortfolioProjectFromPath()
+  activeNav.value = activeService.value ? 'Services' : activePortfolio.value ? 'Work' : 'Home'
+  document.title = activeService.value
+    ? `${activeService.value.title} | Neon Digital Solutions`
+    : activePortfolioProject.value
+      ? `${activePortfolioProject.value.title} | Neon Digital Solutions`
+      : activePortfolio.value
+        ? 'Portfolio | Neon Digital Solutions'
+      : 'Neon Digital Solutions | Build. Grow. Scale.'
 }
 function closeServices() {
   window.clearTimeout(servicesCloseTimer)
@@ -166,6 +222,8 @@ function updateNavLayout() {
 
 onMounted(() => {
   if (activeService.value) document.title = `${activeService.value.title} | Neon Digital Solutions`
+  else if (activePortfolioProject.value) document.title = `${activePortfolioProject.value.title} | Neon Digital Solutions`
+  else if (activePortfolio.value) document.title = 'Portfolio | Neon Digital Solutions'
   updateScrollState()
   window.addEventListener('scroll', updateScrollState, { passive: true })
   window.addEventListener('resize', updateNavLayout)
@@ -196,7 +254,7 @@ onUnmounted(() => {
     <div class="ambient ambient-two" aria-hidden="true"></div>
     <header class="site-header" :class="{ 'mega-open': servicesOpen }" @keydown.esc="closeServices">
       <nav class="navbar" :class="{ 'navbar-scrolled': isScrolled }" aria-label="Main navigation">
-        <a class="brand" href="#home" aria-label="Neon Digital Solutions home" @click="closeMenu">
+        <a class="brand" href="/" aria-label="Neon Digital Solutions home" @click.prevent="navigateTo('Home')">
           <img :src="logo" alt="Neon Digital Solutions" />
         </a>
         <button class="menu-toggle" type="button" :aria-expanded="menuOpen" aria-label="Toggle navigation" @click="menuOpen = !menuOpen">
@@ -209,7 +267,7 @@ onUnmounted(() => {
               Services <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </button>
           </div>
-          <a class="nav-link" :class="{ active: activeNav === 'Work' }" data-nav-item="Work" href="#quick-links" @mouseenter="setHoveredNav('Work')" @click="navigateTo('Work')">Work</a>
+          <a class="nav-link" :class="{ active: activeNav === 'Work' }" data-nav-item="Work" href="/portfolio" @mouseenter="setHoveredNav('Work')" @click.prevent="openPortfolio">Work</a>
           <a class="nav-link" :class="{ active: activeNav === 'About' }" data-nav-item="About" href="#quick-links" @mouseenter="setHoveredNav('About')" @click="navigateTo('About')">About</a>
           <a class="nav-link" :class="{ active: activeNav === 'Blog' }" data-nav-item="Blog" href="#quick-links" @mouseenter="setHoveredNav('Blog')" @click="navigateTo('Blog')">Blog</a>
           <a class="nav-link" :class="{ active: activeNav === 'Contact' }" data-nav-item="Contact" href="#quick-links" @mouseenter="setHoveredNav('Contact')" @click="navigateTo('Contact')">Contact</a>
@@ -243,7 +301,7 @@ onUnmounted(() => {
       </section>
     </header>
 
-    <section v-if="!activeService" id="home" class="hero" aria-labelledby="hero-title">
+    <section v-if="!activeService && !activePortfolio" id="home" class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
         <div class="eyebrow reveal" data-reveal><span></span> Digital Solutions for Growing Businesses</div>
         <h1 id="hero-title" class="reveal" data-reveal><span>Digital Solutions</span><br /><em>for Business Growth</em></h1>
@@ -255,35 +313,38 @@ onUnmounted(() => {
         <div class="hero-note reveal" data-reveal><span class="note-line"></span> Strategy · Technology · Marketing · Creativity · Growth <span class="note-line"></span></div>
       </div>
       <div id="quick-links" class="quick-links" aria-label="Our services">
-        <a class="quick-card quick-card-featured reveal" data-reveal :href="`/services/${services[1].slug}`" @click.prevent="openService(services[1])">
+        <header class="quick-links-heading reveal" data-reveal>
+          <span>WHAT WE DO</span>
+        </header>
+        <a class="quick-card reveal" data-reveal :href="`/services/${services[1].slug}`" @click.prevent="openService(services[1])">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 13-5v14L3 14v-4Z"/><path d="M7 15l2 5h4l-2-4M19 9a4 4 0 0 0 0 6"/></svg></span>
-          <span class="card-copy"><strong>Digital Marketing</strong><small class="card-description">Reach the right people and grow your business.</small></span>
+          <span class="card-copy"><strong>Digital Marketing</strong><small class="card-description">Grow your brand with strategic marketing solutions.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
         <a class="quick-card reveal" data-reveal :href="`/services/${services[0].slug}`" @click.prevent="openService(services[0])">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
-          <span class="card-copy"><strong>Web Design &amp; Development</strong><small class="card-description">Fast, modern websites built around your goals.</small></span>
-          <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
-        </a>
-        <a class="quick-card reveal" data-reveal :href="`/services/${services[2].slug}`" @click.prevent="openService(services[2])">
-          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></svg></span>
-          <span class="card-copy"><strong>Creative Design &amp; Content</strong><small class="card-description">Creative content that makes your brand stand out.</small></span>
+          <span class="card-copy"><strong>Web Design &amp; Development</strong><small class="card-description">Build fast, modern and conversion-focused websites.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
         <a class="quick-card reveal" data-reveal :href="`/services/${services[2].slug}`" @click.prevent="openService(services[2])">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
-          <span class="card-copy"><strong>Software Development</strong><small class="card-description">Useful software designed for how you work.</small></span>
+          <span class="card-copy"><strong>Creative Design &amp; Content</strong><small class="card-description">Stand out with compelling designs and content.</small></span>
+          <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
+        </a>
+        <a class="quick-card reveal" data-reveal :href="`/services/${services[3].slug}`" @click.prevent="openService(services[3])">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+          <span class="card-copy"><strong>Software Development</strong><small class="card-description">Turn ideas into powerful digital products.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
         <a class="quick-card reveal" data-reveal :href="`/services/${services[4].slug}`" @click.prevent="openService(services[4])">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="6" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="16" width="16" height="5" rx="1.5"/><path d="M7 6h.01M7 12.5h.01M7 18.5h.01M10 6h7M10 12.5h7M10 18.5h7"/></svg></span>
-          <span class="card-copy"><strong>Domain &amp; Web Hosting</strong><small class="card-description">Reliable domains, hosting, and deployment.</small></span>
+          <span class="card-copy"><strong>Domain &amp; Web Hosting</strong><small class="card-description">Get reliable hosting and domain services.</small></span>
           <span class="card-arrow card-arrow-light"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></span>
         </a>
       </div>
       <div class="hero-bottom"><span>Digital solutions for growing businesses.</span><span class="bottom-mark"><i></i><i></i><i></i></span><span>Dhaka · Working globally</span></div>
     </section>
-    <section v-else class="service-detail-hero" aria-labelledby="service-title">
+    <section v-else-if="activeService" class="service-detail-hero" aria-labelledby="service-title">
       <div class="service-detail-grid">
         <div class="service-detail-copy">
           <nav class="service-breadcrumb" aria-label="Breadcrumb">
@@ -327,12 +388,18 @@ onUnmounted(() => {
         </div>
       </div>
     </section>
-    <ServicesOverview v-if="!activeService" :items="overviewServices" @select="openService" />
+    <PortfolioDetailPage v-else-if="activePortfolioProject" :project="activePortfolioProject" :services="services" @select="openService" @back="returnFromPortfolio" />
+    <PortfolioPage v-else-if="activePortfolio" :services="services" @select="openService" @open-project="openPortfolioProject" @select-home="navigateTo('Home')" />
+    <ServicesOverview v-if="!activeService && !activePortfolio" :items="overviewServices" @select="openService" />
+    <WhyChooseUs v-if="!activeService && !activePortfolio" />
+    <WorkShowcase v-if="!activeService && !activePortfolio" @open-project="openPortfolioProject" @view-portfolio="openPortfolio" />
+    <ProcessSection v-if="!activeService && !activePortfolio" />
+    <PartnershipSection v-if="!activeService && !activePortfolio" />
     <aside class="floating-actions" aria-label="Quick actions">
       <a class="float-action float-contact" href="#quick-links" aria-label="Contact Neon Digital Solutions" title="Contact us">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 4v-4.3A2.5 2.5 0 0 1 4 13.5Z"/><path d="M8 8h8M8 11.5h5"/></svg>
       </a>
-      <button class="float-action float-top" type="button" aria-label="Back to top" title="Back to top" @click="scrollToTop">
+      <button :class="['float-action', 'float-top', { 'is-visible': showBackToTop }]" :aria-hidden="!showBackToTop" :tabindex="showBackToTop ? 0 : -1" type="button" aria-label="Back to top" title="Back to top" @click="scrollToTop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
       </button>
     </aside>

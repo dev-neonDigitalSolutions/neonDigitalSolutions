@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import ServiceArt from './ServiceArt.vue'
 import ServiceOrbit from './ServiceOrbit.vue'
 import './ServicesOverview.css'
@@ -10,12 +10,11 @@ const props = defineProps({
 
 const emit = defineEmits(['select'])
 const activeIndex = ref(0)
-const desktopStages = ref([])
+const scrollTrack = ref(null)
+const stageProgress = ref(0)
 const mobileStages = ref([])
-let desktopObserver
 let mobileObserver
-
-const activeService = computed(() => props.items[activeIndex.value] ?? props.items[0])
+let scrollFrame
 
 function activateNearestStage(entries) {
   const visible = entries.filter((entry) => entry.isIntersecting)
@@ -33,20 +32,68 @@ function activateNearestStage(entries) {
   activeIndex.value = Number(visible[0].target.dataset.serviceIndex)
 }
 
-onMounted(() => {
-  desktopObserver = new IntersectionObserver(activateNearestStage, { threshold: 0.48 })
-  desktopStages.value.forEach((stage) => desktopObserver.observe(stage))
+function updateDesktopProgress() {
+  if (!scrollTrack.value || window.matchMedia('(max-width: 900px)').matches) return
+  const trackTop = scrollTrack.value.getBoundingClientRect().top + window.scrollY
+  const progress = (window.scrollY - trackTop) / window.innerHeight
+  stageProgress.value = Math.max(0, progress)
+  activeIndex.value = Math.min(props.items.length - 1, Math.max(0, Math.floor(progress) - 1))
+}
 
+function scheduleDesktopProgress() {
+  if (scrollFrame) return
+  scrollFrame = window.requestAnimationFrame(() => {
+    scrollFrame = undefined
+    updateDesktopProgress()
+  })
+}
+
+function cardStyle(index) {
+  const lastIndex = props.items.length - 1
+  const settledIndex = Math.min(lastIndex, Math.max(0, Math.floor(stageProgress.value) - 1))
+  const incomingIndex = Math.min(lastIndex, settledIndex + 1)
+  const incomingProgress = incomingIndex === settledIndex
+    ? 0
+    : Math.max(0, Math.min(1, stageProgress.value - incomingIndex))
+  const progress = incomingProgress * incomingProgress * (3 - 2 * incomingProgress)
+  const isSettled = index <= settledIndex
+  const isIncoming = index === incomingIndex && incomingIndex !== settledIndex
+  let transform
+
+  if (isSettled) {
+    const depth = settledIndex - index + progress
+    transform = `translate3d(0, ${-depth * 12}px, 0) scale(${1 - depth * 0.028}, ${1 - depth * 0.012})`
+  } else if (isIncoming) {
+    transform = `translate3d(0, ${(1 - progress) * 100}%, 0)`
+  } else {
+    transform = 'translate3d(0, 100%, 0)'
+  }
+
+  return {
+    zIndex: index + 1,
+    opacity: 1,
+    visibility: isSettled || (isIncoming && incomingProgress > 0) ? 'visible' : 'hidden',
+    transform,
+    pointerEvents: index === activeIndex.value ? 'auto' : 'none',
+  }
+}
+
+onMounted(() => {
   mobileObserver = new IntersectionObserver(activateNearestStage, {
     rootMargin: '-12% 0px -12% 0px',
     threshold: 0.3,
   })
   mobileStages.value.forEach((stage) => mobileObserver.observe(stage))
+  updateDesktopProgress()
+  window.addEventListener('scroll', scheduleDesktopProgress, { passive: true })
+  window.addEventListener('resize', scheduleDesktopProgress)
 })
 
 onUnmounted(() => {
-  desktopObserver?.disconnect()
   mobileObserver?.disconnect()
+  window.removeEventListener('scroll', scheduleDesktopProgress)
+  window.removeEventListener('resize', scheduleDesktopProgress)
+  if (scrollFrame) window.cancelAnimationFrame(scrollFrame)
 })
 </script>
 
@@ -58,12 +105,11 @@ onUnmounted(() => {
       <p>Innovative digital solutions designed to help your business grow.</p>
     </header>
 
-    <div class="services-scroll-track" aria-label="Explore our services by scrolling">
+    <div ref="scrollTrack" class="services-scroll-track" aria-label="Explore our services by scrolling">
       <div class="services-scroll-stages" aria-hidden="true">
         <span
           v-for="(item, index) in items"
           :key="item.number"
-          ref="desktopStages"
           class="services-scroll-stage"
           :data-service-index="index"
           :style="{ top: `${index * 100}svh` }"
@@ -86,30 +132,37 @@ onUnmounted(() => {
           </div>
 
           <div class="service-showcase-wrap">
-            <Transition name="service-switch" mode="out-in">
-              <article v-if="activeService" :key="activeService.number" class="service-showcase">
-                <ServiceArt :service="activeService" />
+            <div class="service-showcase-stack">
+              <article
+                v-for="(service, serviceIndex) in items"
+                :key="service.number"
+                class="service-showcase service-scroll-card"
+                :class="{ 'is-current': serviceIndex === activeIndex }"
+                :style="cardStyle(serviceIndex)"
+                :aria-hidden="serviceIndex !== activeIndex"
+              >
+                <ServiceArt :service="service" />
                 <div class="service-showcase-body">
                   <span class="service-showcase-label">SERVICE</span>
-                  <h3>{{ activeService.title }}</h3>
-                  <p>{{ activeService.description }}</p>
-                  <ul class="service-feature-list" :aria-label="`${activeService.title} features`">
-                    <li v-for="(feature, index) in activeService.features" :key="feature">
+                  <h3>{{ service.title }}</h3>
+                  <p>{{ service.description }}</p>
+                  <ul class="service-feature-list" :aria-label="`${service.title} features`">
+                    <li v-for="(feature, index) in service.features" :key="feature">
                       <span>{{ `0${index + 1}` }}</span>
                       <strong>{{ feature }}</strong>
                     </li>
                   </ul>
                   <a
                     class="service-details-link"
-                    :href="`/services/${activeService.destination.slug}`"
-                    @click.prevent="emit('select', activeService.destination)"
+                    :href="`/services/${service.destination.slug}`"
+                    @click.prevent="emit('select', service.destination)"
                   >
                     View details
                     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg>
                   </a>
                 </div>
               </article>
-            </Transition>
+            </div>
           </div>
         </div>
       </div>
