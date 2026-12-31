@@ -4,10 +4,14 @@ import logo from './assets/neon_logo_dark_bg_exact_icon.png'
 import ServicesOverview from './components/ServicesOverview.vue'
 import WhyChooseUs from './components/WhyChooseUs.vue'
 import WorkShowcase from './components/WorkShowcase.vue'
+import TeamSection from './components/TeamSection.vue'
+import FAQSection from './components/FAQSection.vue'
+import SiteFooter from './components/SiteFooter.vue'
 import PortfolioPage from './components/PortfolioPage.vue'
 import PortfolioDetailPage from './components/PortfolioDetailPage.vue'
 import ProcessSection from './components/ProcessSection.vue'
 import PartnershipSection from './components/PartnershipSection.vue'
+import ContactPage from './components/ContactPage.vue'
 import { portfolioProjects } from './data/portfolio.js'
 
 const menuOpen = ref(false)
@@ -70,6 +74,7 @@ const overviewServices = [
 const activePortfolio = ref(readPortfolioFromPath())
 const activePortfolioProject = ref(readPortfolioProjectFromPath())
 const activeService = ref(readServiceFromPath())
+const activeContact = ref(readContactFromPath())
 watch(activeService, async (service) => {
   if (service) return
   await nextTick()
@@ -112,21 +117,40 @@ function closeMenu() {
   hoveredNav.value = null
 }
 function navigateTo(item) {
-  if (item === 'Home' && (activeService.value || activePortfolio.value)) {
+  if (item === 'Home' && (activeService.value || activePortfolio.value || activeContact.value)) {
     window.history.pushState({}, '', '/')
     activeService.value = null
     activePortfolio.value = false
     activePortfolioProject.value = null
+    activeContact.value = false
     document.title = 'Neon Digital Solutions | Build. Grow. Scale.'
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   activeNav.value = item
   closeMenu()
+  if (item === 'Home') window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+async function navigateToSection(id, item) {
+  if (activeService.value || activePortfolio.value || activeContact.value) {
+    window.history.pushState({}, '', '/')
+    activeService.value = null
+    activePortfolio.value = false
+    activePortfolioProject.value = null
+    activeContact.value = false
+    document.title = 'Neon Digital Solutions | Build. Grow. Scale.'
+  }
+  activeNav.value = item
+  closeMenu()
+  await nextTick()
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 function readServiceFromPath() {
   if (typeof window === 'undefined') return null
   const slug = window.location.pathname.match(/^\/services\/([^/]+)/)?.[1]
   return services.find((service) => service.slug === slug) ?? null
+}
+function readContactFromPath() {
+  if (typeof window === 'undefined') return false
+  return /^\/contact\/?$/.test(window.location.pathname)
 }
 function readPortfolioFromPath() {
   if (typeof window === 'undefined') return false
@@ -142,9 +166,21 @@ function openPortfolio(project = null) {
   activeService.value = null
   activePortfolio.value = true
   activePortfolioProject.value = project
-  activeNav.value = 'Work'
+  activeContact.value = false
+  activeNav.value = 'Works'
   closeMenu()
   document.title = project ? `${project.title} | Neon Digital Solutions` : 'Portfolio | Neon Digital Solutions'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+function openContact() {
+  window.history.pushState({}, '', '/contact')
+  activeService.value = null
+  activePortfolio.value = false
+  activePortfolioProject.value = null
+  activeContact.value = true
+  activeNav.value = 'Contact'
+  closeMenu()
+  document.title = 'Contact | Neon Digital Solutions'
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function openPortfolioProject(project) {
@@ -162,7 +198,8 @@ function openService(service) {
   activeService.value = service
   activePortfolio.value = false
   activePortfolioProject.value = null
-  activeNav.value = 'Services'
+  activeContact.value = false
+  activeNav.value = 'Our Services'
   closeMenu()
   document.title = `${service.title} | Neon Digital Solutions`
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -171,13 +208,16 @@ function syncRoute() {
   activeService.value = readServiceFromPath()
   activePortfolio.value = readPortfolioFromPath()
   activePortfolioProject.value = readPortfolioProjectFromPath()
-  activeNav.value = activeService.value ? 'Services' : activePortfolio.value ? 'Work' : 'Home'
+  activeContact.value = readContactFromPath()
+  activeNav.value = activeService.value ? 'Our Services' : activePortfolio.value ? 'Works' : activeContact.value ? 'Contact' : ''
   document.title = activeService.value
     ? `${activeService.value.title} | Neon Digital Solutions`
     : activePortfolioProject.value
       ? `${activePortfolioProject.value.title} | Neon Digital Solutions`
       : activePortfolio.value
         ? 'Portfolio | Neon Digital Solutions'
+        : activeContact.value
+          ? 'Contact | Neon Digital Solutions'
       : 'Neon Digital Solutions | Build. Grow. Scale.'
 }
 function closeServices() {
@@ -198,7 +238,7 @@ function hoverServices() {
   cancelServicesClose()
   if (window.matchMedia('(hover: hover)').matches) {
     servicesOpen.value = true
-    setHoveredNav('Services')
+    setHoveredNav('Our Services')
   }
 }
 function toggleServices() {
@@ -206,11 +246,11 @@ function toggleServices() {
     closeServices()
     return
   }
-  activeNav.value = 'Services'
+  activeNav.value = 'Our Services'
   servicesOpen.value = true
 }
 function setHoveredNav(item) {
-  if (item !== 'Services' && servicesOpen.value) closeServices()
+  if (item !== 'Our Services' && servicesOpen.value) closeServices()
   hoveredNav.value = item
 }
 function clearHoveredNav() {
@@ -224,6 +264,7 @@ onMounted(() => {
   if (activeService.value) document.title = `${activeService.value.title} | Neon Digital Solutions`
   else if (activePortfolioProject.value) document.title = `${activePortfolioProject.value.title} | Neon Digital Solutions`
   else if (activePortfolio.value) document.title = 'Portfolio | Neon Digital Solutions'
+  else if (activeContact.value) document.title = 'Contact | Neon Digital Solutions'
   updateScrollState()
   window.addEventListener('scroll', updateScrollState, { passive: true })
   window.addEventListener('resize', updateNavLayout)
@@ -249,7 +290,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main :class="{ 'home-page': !activeService }">
+  <main :class="{ 'home-page': !activeService && !activePortfolio && !activeContact }">
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
     <header class="site-header" :class="{ 'mega-open': servicesOpen }" @keydown.esc="closeServices">
@@ -261,19 +302,14 @@ onUnmounted(() => {
           <span></span><span></span><span></span>
         </button>
         <div ref="navLinksEl" class="nav-links" :class="{ 'menu-open': menuOpen }" @mouseleave="clearHoveredNav">
-          <a class="nav-link" :class="{ active: activeNav === 'Home' }" data-nav-item="Home" href="/" @mouseenter="setHoveredNav('Home')" @click.prevent="navigateTo('Home')">Home</a>
-          <div class="services-menu" @mouseenter="hoverServices" @mouseleave="scheduleServicesClose">
-            <button class="nav-link services-trigger" :class="{ active: activeNav === 'Services' || servicesOpen }" data-nav-item="Services" type="button" :aria-expanded="servicesOpen" @click="toggleServices">
-              Services <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-            </button>
-          </div>
-          <a class="nav-link" :class="{ active: activeNav === 'Work' }" data-nav-item="Work" href="/portfolio" @mouseenter="setHoveredNav('Work')" @click.prevent="openPortfolio">Work</a>
-          <a class="nav-link" :class="{ active: activeNav === 'About' }" data-nav-item="About" href="#quick-links" @mouseenter="setHoveredNav('About')" @click="navigateTo('About')">About</a>
-          <a class="nav-link" :class="{ active: activeNav === 'Blog' }" data-nav-item="Blog" href="#quick-links" @mouseenter="setHoveredNav('Blog')" @click="navigateTo('Blog')">Blog</a>
-          <a class="nav-link" :class="{ active: activeNav === 'Contact' }" data-nav-item="Contact" href="#quick-links" @mouseenter="setHoveredNav('Contact')" @click="navigateTo('Contact')">Contact</a>
+          <a class="nav-link" :class="{ active: activeNav === 'Our Services' }" data-nav-item="Our Services" href="#quick-links" @mouseenter="setHoveredNav('Our Services')" @click.prevent="navigateToSection('quick-links', 'Our Services')">Our Services</a>
+          <a class="nav-link" :class="{ active: activeNav === 'Works' }" data-nav-item="Works" href="/portfolio" @mouseenter="setHoveredNav('Works')" @click.prevent="openPortfolio">Works</a>
+          <a class="nav-link" :class="{ active: activeNav === 'Testimonial' }" data-nav-item="Testimonial" href="#testimonials" @mouseenter="setHoveredNav('Testimonial')" @click.prevent="navigateToSection('testimonials', 'Testimonial')">Testimonial</a>
+          <a class="nav-link" :class="{ active: activeNav === 'Contact' }" data-nav-item="Contact" href="/contact" @mouseenter="setHoveredNav('Contact')" @click.prevent="openContact">Contact</a>
+          <a class="nav-link" :class="{ active: activeNav === 'FAQ' }" data-nav-item="FAQ" href="#faq" @mouseenter="setHoveredNav('FAQ')" @click.prevent="navigateToSection('faq', 'FAQ')">FAQ</a>
           <span class="nav-indicator" :style="indicatorStyle" aria-hidden="true"></span>
         </div>
-        <a class="nav-cta" href="#quick-links" @click="navigateTo('Contact')">Get in Touch <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
+        <a class="nav-cta" href="/contact" @click.prevent="openContact">Get in Touch <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
       </nav>
       <div v-if="servicesOpen" class="services-backdrop" @click="closeServices"></div>
       <section v-if="servicesOpen" class="services-panel" aria-label="Explore services" @mouseenter="cancelServicesClose" @mouseleave="scheduleServicesClose" @click.stop>
@@ -301,16 +337,18 @@ onUnmounted(() => {
       </section>
     </header>
 
-    <section v-if="!activeService && !activePortfolio" id="home" class="hero" aria-labelledby="hero-title">
+    <section v-if="!activeService && !activePortfolio && !activeContact" id="home" class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
-        <div class="eyebrow reveal" data-reveal><span></span> Digital Solutions for Growing Businesses</div>
-        <h1 id="hero-title" class="reveal" data-reveal><span>Digital Solutions</span><br /><em>for Business Growth</em></h1>
-        <p class="hero-copy reveal" data-reveal>We help businesses grow through strategic digital marketing, modern web design, custom software, and creative solutions built around their goals.</p>
+        <div class="eyebrow reveal" data-reveal><span></span> Your Digital Growth Partner</div>
+        <h1 id="hero-title" class="reveal" data-reveal><span>Digital Solutions That Drive</span><em>Business Growth.</em></h1>
+        <p class="hero-copy reveal" data-reveal>We help businesses grow with strategic marketing, modern websites,<br class="hero-copy-break" /> creative content, and custom digital solutions.</p>
         <div class="hero-actions reveal" data-reveal>
-          <a class="button button-primary" href="#quick-links">Explore Our Services <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
-          <a class="button button-secondary" href="#quick-links">View Our Work</a>
+          <a class="button button-primary" href="/contact" @click.prevent="openContact">Let’s Work Together <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg></a>
+          <a class="button button-secondary" href="#our-services">Explore Our Services</a>
         </div>
-        <div class="hero-note reveal" data-reveal><span class="note-line"></span> Strategy · Technology · Marketing · Creativity · Growth <span class="note-line"></span></div>
+        <div class="hero-note reveal" data-reveal aria-label="Strategy, technology, marketing, creativity">
+          <span class="note-line"></span><span>STRATEGY</span><i>•</i><span>TECHNOLOGY</span><i>•</i><span>MARKETING</span><i>•</i><span>CREATIVITY</span><span class="note-line"></span>
+        </div>
       </div>
       <div id="quick-links" class="quick-links" aria-label="Our services">
         <header class="quick-links-heading reveal" data-reveal>
@@ -388,15 +426,19 @@ onUnmounted(() => {
         </div>
       </div>
     </section>
+    <ContactPage v-else-if="activeContact" />
     <PortfolioDetailPage v-else-if="activePortfolioProject" :project="activePortfolioProject" :services="services" @select="openService" @back="returnFromPortfolio" />
     <PortfolioPage v-else-if="activePortfolio" :services="services" @select="openService" @open-project="openPortfolioProject" @select-home="navigateTo('Home')" />
-    <ServicesOverview v-if="!activeService && !activePortfolio" :items="overviewServices" @select="openService" />
-    <WhyChooseUs v-if="!activeService && !activePortfolio" />
-    <WorkShowcase v-if="!activeService && !activePortfolio" @open-project="openPortfolioProject" @view-portfolio="openPortfolio" />
-    <ProcessSection v-if="!activeService && !activePortfolio" />
-    <PartnershipSection v-if="!activeService && !activePortfolio" />
+    <ServicesOverview v-if="!activeService && !activePortfolio && !activeContact" :items="overviewServices" @select="openService" />
+    <WorkShowcase v-if="!activeService && !activePortfolio && !activeContact" @open-project="openPortfolioProject" @view-portfolio="openPortfolio" />
+    <TeamSection v-if="!activeService && !activePortfolio && !activeContact" />
+    <WhyChooseUs v-if="!activeService && !activePortfolio && !activeContact" />
+    <ProcessSection v-if="!activeService && !activePortfolio && !activeContact" />
+    <PartnershipSection v-if="!activeService && !activePortfolio && !activeContact" />
+    <FAQSection v-if="!activeService && !activePortfolio && !activeContact" @contact="openContact" />
+    <SiteFooter :services="services" :projects="portfolioProjects" @home="navigateTo('Home')" @section="navigateToSection" @portfolio="openPortfolio" @service="openService" @project="openPortfolioProject" @contact="openContact" />
     <aside class="floating-actions" aria-label="Quick actions">
-      <a class="float-action float-contact" href="#quick-links" aria-label="Contact Neon Digital Solutions" title="Contact us">
+      <a class="float-action float-contact" href="/contact" aria-label="Contact Neon Digital Solutions" title="Contact us" @click.prevent="openContact">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 4v-4.3A2.5 2.5 0 0 1 4 13.5Z"/><path d="M8 8h8M8 11.5h5"/></svg>
       </a>
       <button :class="['float-action', 'float-top', { 'is-visible': showBackToTop }]" :aria-hidden="!showBackToTop" :tabindex="showBackToTop ? 0 : -1" type="button" aria-label="Back to top" title="Back to top" @click="scrollToTop">

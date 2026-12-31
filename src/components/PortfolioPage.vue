@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref } from 'vue'
-import ServiceArt from './ServiceArt.vue'
 import { portfolioProjects, portfolioFilters } from '../data/portfolio.js'
 import './PortfolioPage.css'
 
@@ -28,8 +27,8 @@ function selectService(project) {
     <header class="portfolio-intro">
       <span class="portfolio-kicker">OUR WORK</span>
       <h1 id="portfolio-title">Work that<br /><em>speaks for itself.</em></h1>
-      <p>Websites, digital products, brand design, and campaigns—explore the kinds of work our team can create for your business.</p>
-      <span class="portfolio-summary"><strong>{{ portfolioProjects.length }}</strong> creative directions <i>·</i> <strong>{{ portfolioFilters.length - 1 }}</strong> service categories</span>
+      <p>Explore our work across school websites, education management systems, and visa and travel services.</p>
+      <span class="portfolio-summary"><strong>{{ portfolioProjects.length }}</strong> agency projects <i>·</i> <strong>{{ portfolioFilters.length - 1 }}</strong> project types</span>
     </header>
 
     <div class="portfolio-filters" role="group" aria-label="Filter portfolio by service">
@@ -41,17 +40,17 @@ function selectService(project) {
     <TransitionGroup name="portfolio-card" tag="div" class="portfolio-grid">
       <article v-for="project in visibleProjects" :key="project.number" class="portfolio-card">
         <div class="portfolio-browser">
-          <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span><b></b> NEON CONCEPT · {{ project.number }}</span></div>
-          <div class="portfolio-art" aria-hidden="true"><ServiceArt :service="project" /></div>
+          <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span><b></b> NEON PROJECT · {{ project.number }}</span></div>
+          <div class="portfolio-art"><img :src="project.image" :alt="project.title + ' screenshot preview'" loading="lazy" /></div>
         </div>
         <div class="portfolio-card-body">
-          <span class="portfolio-category">{{ project.category }} <i>· CONCEPT</i></span>
+          <span class="portfolio-category">{{ project.category }}</span>
           <h2>{{ project.title }}</h2>
           <p>{{ project.description }}</p>
           <ul aria-label="Project capabilities"><li v-for="tag in project.tags" :key="tag">{{ tag }}</li></ul>
           <div class="portfolio-card-footer">
-            <a href="#project" @click.prevent="emit('open-project', project)">View concept details <span aria-hidden="true">↗</span></a>
-            <a class="portfolio-service-link" href="#service" @click.prevent="selectService(project)">Service</a>
+            <a href="#project" @click.prevent="emit('open-project', project)">View project <span aria-hidden="true">↗</span></a>
+            <a class="portfolio-service-link" href="#service" @click.prevent="selectService(project)">Related service</a>
           </div>
         </div>
       </article>

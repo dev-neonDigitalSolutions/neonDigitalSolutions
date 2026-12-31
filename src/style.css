@@ -13,6 +13,7 @@
 @media(max-width:390px){.brand{flex-basis:130px}.nav-cta{gap:5px;margin-left:5px;padding:0 9px;font-size:9px}.nav-cta svg{width:12px}.hero{padding-top:64px}.hero-copy{font-size:13px}.hero-bottom{letter-spacing:.04em}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
+
 /* Header rests directly on the hero, then gains the sample's floating surface on scroll. */
 .site-header{padding-top:13px;transition:padding .25s ease}
 .navbar{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;transition:background .25s,border-color .25s,box-shadow .25s,backdrop-filter .25s}
@@ -422,3 +423,50 @@ main:before{position:absolute;z-index:0;inset:0;pointer-events:none;background-i
 .float-top.is-visible:hover{transform:translateY(-3px) scale(1.05)}
 @media(max-width:720px){.float-top{bottom:61px}}
 @media(prefers-reduced-motion:reduce){.float-top{transition:none}}
+
+/* Reference inspired dark homepage header and centered hero. */
+.home-page .site-header{padding:16px 6% 0}
+.home-page .navbar{width:min(1480px,100%);min-height:82px;padding:10px 0;gap:32px}
+.home-page .brand{flex-basis:235px}
+.home-page .brand img{max-height:58px;object-fit:contain}
+.home-page .nav-links{gap:clamp(22px,3vw,52px)}
+.home-page .nav-link{font-size:15px;font-weight:700}
+.home-page .nav-link.active:after{bottom:4px;width:30px;height:3px}
+.home-page .nav-cta{min-height:54px;padding:0 24px;border-radius:18px;font-size:14px}
+.home-page .hero{min-height:calc(100svh - 98px);justify-content:flex-start;padding:clamp(66px,9vh,105px) 4% 44px}
+.home-page .hero-content{width:min(1510px,100%)}
+.home-page .eyebrow{gap:13px;padding:11px 20px;border-color:rgba(181,230,0,.55);border-radius:40px;background:rgba(0,61,37,.24);font-size:18px;font-weight:700;letter-spacing:0}
+.home-page .eyebrow span{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 7px rgba(181,230,0,.13),0 0 18px rgba(181,230,0,.5)}
+.home-page .hero h1{width:100%;margin-top:29px;font-size:clamp(42px,6.1vw,100px);font-weight:800;line-height:1.08;letter-spacing:-.055em}
+.home-page .hero h1 span{color:#f7f9f5}
+.home-page .hero h1 em{color:#b5e600}
+.home-page .hero-copy{max-width:1060px;margin-top:20px;color:#c4cec5;font-size:clamp(17px,1.8vw,28px);line-height:1.5}
+.home-page .hero-actions{gap:28px;margin-top:39px}
+.home-page .hero-actions .button{min-height:65px;padding:0 34px;border-radius:24px;font-size:18px;font-weight:750}
+.home-page .hero-actions .button-primary{gap:18px;background:linear-gradient(110deg,#b5e600,#d1ff18);box-shadow:0 10px 28px rgba(181,230,0,.18)}
+.home-page .hero-actions .button-primary:hover{box-shadow:0 13px 32px rgba(181,230,0,.28)}
+.home-page .hero-actions .button-secondary{min-width:255px;border-color:#b5e600;border-radius:24px;background:rgba(4,27,18,.4);color:#f7f9f5}
+.home-page .hero-actions .button-secondary:hover{border-color:#d1ff18;background:rgba(0,61,37,.65)}
+.home-page .hero-note{gap:20px;margin-top:40px;color:#c3ccc4;font-size:15px;font-weight:700;letter-spacing:.1em}
+.home-page .hero-note>i{color:#b5e600;font-size:18px;font-style:normal}
+.home-page .note-line{width:clamp(25px,7vw,135px);height:1px;background:linear-gradient(90deg,transparent,#b5e600)}
+.home-page .hero-note .note-line:last-child{background:linear-gradient(90deg,#b5e600,transparent)}
+.home-page .hero .quick-links,.home-page .hero .hero-bottom{display:none}
+.home-page .hero-copy-break{display:block}
+@media(max-width:1050px) and (min-width:721px){.home-page .navbar{gap:17px}.home-page .brand{flex-basis:190px}.home-page .nav-links{gap:clamp(13px,2vw,23px)}.home-page .nav-link{font-size:13px}.home-page .nav-cta{min-height:46px;padding:0 16px;font-size:12px}.home-page .hero h1{font-size:clamp(40px,6vw,62px)}.home-page .hero-actions .button{min-height:56px;font-size:15px}.home-page .hero-note{gap:13px;font-size:12px}}
+@media(max-width:720px){.home-page .site-header{padding:10px 4% 0}.home-page .navbar{min-height:64px;padding:7px 10px 7px 14px;gap:8px}.home-page .brand{flex-basis:clamp(140px,39vw,190px)}.home-page .brand img{max-height:47px}.home-page .menu-toggle{width:42px;height:42px;margin-left:auto;border-radius:12px;background:#102219}.home-page .nav-cta{min-height:42px;margin-left:4px;padding:0 12px;border-radius:13px;font-size:11px}.home-page .nav-cta svg{width:14px}.home-page .nav-links{top:calc(100% + 10px);padding:8px;border:1px solid rgba(181,230,0,.2);border-radius:16px;background:rgba(7,17,13,.97);box-shadow:0 18px 38px rgba(0,0,0,.4)}.home-page .nav-link{padding:12px 13px;font-size:14px}.home-page .hero{min-height:calc(100svh - 74px);padding:clamp(68px,11vh,100px) 6% 48px}.home-page .eyebrow{gap:10px;padding:9px 14px;font-size:13px}.home-page .eyebrow span{width:11px;height:11px;box-shadow:0 0 0 5px rgba(181,230,0,.13)}.home-page .hero h1{margin-top:25px;font-size:clamp(39px,8.7vw,61px);line-height:1.1;letter-spacing:-.05em}.home-page .hero-copy{margin-top:17px;font-size:16px;line-height:1.65}.home-page .hero-copy-break{display:none}.home-page .hero-actions{width:auto;flex-direction:row;align-items:center;justify-content:center;gap:11px;margin-top:25px}.home-page .hero-actions .button{width:auto;min-height:51px;padding:0 17px;border-radius:17px;font-size:12px}.home-page .hero-actions .button-primary{gap:9px}.home-page .hero-actions .button-secondary{min-width:0}.home-page .hero-note{flex-wrap:wrap;justify-content:center;gap:8px 10px;margin-top:27px;font-size:10px;letter-spacing:.07em}.home-page .hero-note>i{font-size:14px}.home-page .note-line{width:25px}}
+@media(max-width:420px){.home-page .navbar{padding-left:10px}.home-page .brand{flex-basis:125px}.home-page .nav-cta{gap:5px;padding:0 9px;font-size:10px}.home-page .nav-cta svg{width:12px}.home-page .hero{padding-top:64px}.home-page .hero h1{font-size:clamp(36px,9vw,44px)}.home-page .hero-actions{flex-direction:column;width:100%}.home-page .hero-actions .button{width:100%;min-height:49px}.home-page .hero-note{gap:7px}.home-page .note-line{width:18px}}
+
+#quick-links,#our-work,#testimonials,#faq,#our-team{scroll-margin-top:110px}
+.services-menu{display:flex;align-items:center;gap:2px}
+.services-menu>.nav-link{flex:0 0 auto}
+.services-menu-toggle{display:grid;width:24px;height:38px;flex:0 0 24px;place-items:center;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}
+.services-menu-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.services-menu-toggle:hover,.services-menu-toggle[aria-expanded="true"]{color:var(--lime)}
+.services-menu-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media(max-width:720px){.services-menu>.nav-link{flex:1}.services-menu-toggle{width:40px;flex-basis:40px;justify-content:center}}
+.home-page .hero h1{line-height:.99}
+.home-page .hero h1 span,.home-page .hero h1 em{display:block}
+.home-page .hero h1 em{margin-top:-.02em;font-size:1.08em;line-height:.96}
+@media(min-width:721px){.home-page .hero h1 span{white-space:nowrap}}
+@media(max-width:720px){.home-page .hero h1 span{white-space:normal}.home-page .hero h1 em{font-size:1.03em}}
