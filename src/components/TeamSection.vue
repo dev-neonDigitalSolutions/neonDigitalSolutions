@@ -9,12 +9,12 @@ const members = [
   },
   {
     name: 'Aulad Hossen',
-    role: 'Technical Director & Full-Stack Engineer',
+    role: 'Co-Founder & Full-Stack Engineer',
     image: '/images/team/aulad_hossen_Technical_Director_& _Full-Stack _Engineer.jpg',
   },
   {
     name: 'Nayan Dey',
-    role: 'Technical & Solution Architect',
+    role: 'Senior System Architect',
     image: '/images/team/nayan_dey_technical_&_solution_architect.jpg',
   },
   {
