@@ -40,7 +40,7 @@ function subscribe() {
       <nav class="footer-column" aria-label="Quick links">
         <h2>Quick Links</h2>
         <a href="/" @click.prevent="emit('home')">Home</a>
-        <a href="/#quick-links" @click.prevent="emit('section', 'quick-links', 'Our Services')">Our Services</a>
+        <a href="/#our-services" @click.prevent="emit('section', 'our-services', 'Our Services')">Our Services</a>
         <a href="/portfolio" @click.prevent="emit('portfolio')">Works</a>
         <a href="/#our-team" @click.prevent="emit('section', 'our-team', 'Our Team')">Our Team</a>
         <a href="/#testimonials" @click.prevent="emit('section', 'testimonials', 'Testimonial')">Testimonial</a>
@@ -50,7 +50,7 @@ function subscribe() {
 
       <nav class="footer-column" aria-label="Services">
         <h2>Services</h2>
-        <a href="/#quick-links" @click.prevent="emit('section', 'quick-links', 'Our Services')">All Services</a>
+        <a href="/#our-services" @click.prevent="emit('section', 'our-services', 'Our Services')">All Services</a>
         <a v-for="service in services" :key="service.slug" :href="`/services/${service.slug}`" @click.prevent="emit('service', service)">{{ service.title }}</a>
       </nav>
 

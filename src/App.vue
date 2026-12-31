@@ -75,8 +75,8 @@ const activePortfolio = ref(readPortfolioFromPath())
 const activePortfolioProject = ref(readPortfolioProjectFromPath())
 const activeService = ref(readServiceFromPath())
 const activeContact = ref(readContactFromPath())
-watch(activeService, async (service) => {
-  if (service) return
+watch([activeService, activePortfolio, activeContact], async ([service, portfolio, contact]) => {
+  if (service || portfolio || contact) return
   await nextTick()
   document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((element) => observer?.observe(element))
 }, { flush: 'post' })
@@ -116,7 +116,11 @@ function closeMenu() {
   servicesOpen.value = false
   hoveredNav.value = null
 }
-function navigateTo(item) {
+async function waitForHomeRender() {
+  await nextTick()
+  await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)))
+}
+async function navigateTo(item) {
   if (item === 'Home' && (activeService.value || activePortfolio.value || activeContact.value)) {
     window.history.pushState({}, '', '/')
     activeService.value = null
@@ -127,7 +131,10 @@ function navigateTo(item) {
   }
   activeNav.value = item
   closeMenu()
-  if (item === 'Home') window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (item === 'Home') {
+    await waitForHomeRender()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 }
 async function navigateToSection(id, item) {
   if (activeService.value || activePortfolio.value || activeContact.value) {
@@ -140,8 +147,10 @@ async function navigateToSection(id, item) {
   }
   activeNav.value = item
   closeMenu()
-  await nextTick()
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  await waitForHomeRender()
+  const destination = document.getElementById(id)
+  if (destination) destination.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  else window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function readServiceFromPath() {
   if (typeof window === 'undefined') return null
@@ -302,7 +311,7 @@ onUnmounted(() => {
           <span></span><span></span><span></span>
         </button>
         <div ref="navLinksEl" class="nav-links" :class="{ 'menu-open': menuOpen }" @mouseleave="clearHoveredNav">
-          <a class="nav-link" :class="{ active: activeNav === 'Our Services' }" data-nav-item="Our Services" href="#quick-links" @mouseenter="setHoveredNav('Our Services')" @click.prevent="navigateToSection('quick-links', 'Our Services')">Our Services</a>
+          <a class="nav-link" :class="{ active: activeNav === 'Our Services' }" data-nav-item="Our Services" href="#our-services" @mouseenter="setHoveredNav('Our Services')" @click.prevent="navigateToSection('our-services', 'Our Services')">Our Services</a>
           <a class="nav-link" :class="{ active: activeNav === 'Works' }" data-nav-item="Works" href="/portfolio" @mouseenter="setHoveredNav('Works')" @click.prevent="openPortfolio">Works</a>
           <a class="nav-link" :class="{ active: activeNav === 'Testimonial' }" data-nav-item="Testimonial" href="#testimonials" @mouseenter="setHoveredNav('Testimonial')" @click.prevent="navigateToSection('testimonials', 'Testimonial')">Testimonial</a>
           <a class="nav-link" :class="{ active: activeNav === 'Contact' }" data-nav-item="Contact" href="/contact" @mouseenter="setHoveredNav('Contact')" @click.prevent="openContact">Contact</a>
