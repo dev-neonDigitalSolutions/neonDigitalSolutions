@@ -47,7 +47,7 @@ const emit = defineEmits(['select', 'contact'])
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
         <path fill-rule="evenodd" d="M22 2Q12 2 7 10L3 10 1 15l5 1 2 2 1 5 5-2v-4Q22 12 22 2M17 7a2 2 0 1 0-4 0 2 2 0 0 0 4 0M5 18Q2 18 2 22Q6 22 6 19Z"/>
       </svg>
-      <div><h3>Have a project in mind?</h3><p>Let?s talk about how we can help you achieve your goals.</p></div>
+      <div><h3>Have a project in mind?</h3><p>Let’s talk about how we can help you achieve your goals.</p></div>
       <a href="/contact" @click.prevent="emit('contact')">Start a Project <i aria-hidden="true">&rarr;</i></a>
     </div>
   </section>

@@ -307,8 +307,6 @@ onUnmounted(() => {
 
 <template>
   <main :class="{ 'home-page': !activeService && !activePortfolio && !activeContact }">
-    <div class="ambient ambient-one" aria-hidden="true"></div>
-    <div class="ambient ambient-two" aria-hidden="true"></div>
     <header class="site-header" :class="{ 'mega-open': servicesOpen }" @keydown.esc="dismissNav" @focusout="!$event.currentTarget.contains($event.relatedTarget) && closeMenu()">
       <nav class="navbar" :class="{ 'navbar-scrolled': isScrolled }" aria-label="Main navigation">
         <a class="brand" href="/" aria-label="Neon Digital Solutions home" @click.prevent="navigateTo('Home')">
@@ -320,7 +318,7 @@ onUnmounted(() => {
         <div id="main-links" ref="navLinksEl" class="nav-links" :class="{ 'menu-open': menuOpen }" @mouseleave="clearHoveredNav">
           <a class="nav-link" :class="{ active: activeNav === 'Our Services' }" data-nav-item="Our Services" href="/#our-services" @mouseenter="setHoveredNav('Our Services')" @click.prevent="navigateToSection('our-services', 'Our Services')">Services</a>
           <a class="nav-link" :class="{ active: activeNav === 'Works' }" data-nav-item="Works" href="/works" @mouseenter="setHoveredNav('Works')" @click.prevent="openPortfolio()">Our Work</a>
-          <a class="nav-link" :class="{ active: activeNav === 'About Us' }" data-nav-item="About Us" href="/#why-choose-us" @mouseenter="setHoveredNav('About Us')" @click.prevent="navigateToSection('why-choose-us', 'About Us')">About Us</a>
+          <a class="nav-link" :class="{ active: activeNav === 'About Us' }" data-nav-item="About Us" href="/#our-team" @mouseenter="setHoveredNav('About Us')" @click.prevent="navigateToSection('our-team', 'About Us')">About Us</a>
           <a class="nav-link" :class="{ active: activeNav === 'Contact' }" data-nav-item="Contact" href="/contact" @mouseenter="setHoveredNav('Contact')" @click.prevent="openContact">Contact</a>
           <a class="nav-cta mobile-project" href="/contact" @click.prevent="openContact">Start a Project ↗</a>
           <span class="nav-indicator" :style="indicatorStyle" aria-hidden="true"></span>
@@ -358,7 +356,7 @@ onUnmounted(() => {
       <div class="hero service-shortcuts">
         <div id="quick-links" class="quick-links" aria-label="Our services">
           <header class="quick-links-heading reveal" data-reveal>
-            <span>WHAT WE DO</span>
+            <span class="home-section-label">What We Do</span>
           </header>
           <a class="quick-card reveal" data-reveal :href="`/services/${services[1].slug}`" @click.prevent="openService(services[1])">
             <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 13-5v14L3 14v-4Z"/><path d="M7 15l2 5h4l-2-4M19 9a4 4 0 0 0 0 6"/></svg></span>
@@ -434,7 +432,7 @@ onUnmounted(() => {
     </section>
     <ContactPage v-else-if="activeContact" />
     <PortfolioDetailPage v-else-if="activePortfolioProject" :project="activePortfolioProject" :services="services" @select="openService" @back="returnFromPortfolio" />
-    <PortfolioPage v-else-if="activePortfolio" :services="services" @select="openService" @open-project="openPortfolioProject" @select-home="navigateTo('Home')" />
+    <PortfolioPage v-else-if="activePortfolio" @open-project="openPortfolioProject" @select-home="navigateTo('Home')" />
     <ServicesOverview v-if="!activeService && !activePortfolio && !activeContact" :items="overviewServices" @contact="openContact" @select="openService" />
     <WorkShowcase v-if="!activeService && !activePortfolio && !activeContact" @open-project="openPortfolioProject" @view-portfolio="openPortfolio()" />
     <WhyChooseUs v-if="!activeService && !activePortfolio && !activeContact" />

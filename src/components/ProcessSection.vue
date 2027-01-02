@@ -1,44 +1,52 @@
-<script setup>
+﻿<script setup>
 import './ProcessSection.css'
 
 const steps = [
-  { number: '01', title: 'Discover', description: 'We learn about your business, customers, goals, and current challenges.', icon: 'search' },
-  { number: '02', title: 'Plan', description: 'We shape the right mix of strategy, design, technology, and marketing.', icon: 'compass' },
-  { number: '03', title: 'Design', description: 'We map the experience and create a clear visual direction for the work.', icon: 'layout' },
-  { number: '04', title: 'Build', description: 'We develop the website, software, content, or campaign around your plan.', icon: 'code' },
-  { number: '05', title: 'Test & launch', description: 'We check the details, refine the work, and prepare everything for launch.', icon: 'rocket' },
-  { number: '06', title: 'Support & grow', description: 'We stay available to help improve and support your digital presence.', icon: 'support', ongoing: true },
+  { title: 'Discovery', description: 'Understand your business, challenges, audience and goals in depth.', icon: 'search' },
+  { title: 'Strategy', description: 'Turn insights into a clear, prioritized plan with the right approach and roadmap.', icon: 'knight' },
+  { title: 'Execution', description: 'Bring the plan to life through design, development and marketing execution.', icon: 'layers' },
+  { title: 'Optimization', description: 'Measure, learn and improve continuously for better performance and growth.', icon: 'growth' },
 ]
 </script>
 
 <template>
   <section id="how-we-work" class="process-section" aria-labelledby="process-title">
     <header class="process-heading reveal" data-reveal>
-      <span class="home-section-label">How We Work</span>
-      <h2 id="process-title">Simple steps, from<br /><em>idea to growth.</em></h2>
-      <p>Clear collaboration, thoughtful work, and a steady path from your first idea to launch and beyond.</p>
+      <span class="home-section-label">Our Process</span>
+      <h2 id="process-title">Discovery, Strategy, Execution <em>and Optimization.</em></h2>
+      <p>A clear, collaborative process that turns your goals into measurable results.</p>
     </header>
 
-    <div class="process-steps">
-      <span class="process-connector" aria-hidden="true"></span>
-      <article v-for="(step, index) in steps" :key="step.number" class="process-step reveal" data-reveal :style="{ '--step-delay': `${index * 75}ms` }">
+    <ol class="process-steps">
+      <li v-for="(step, index) in steps" :key="step.icon" class="process-step">
         <div class="process-icon" aria-hidden="true">
-          <svg v-if="step.icon === 'search'" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-          <svg v-else-if="step.icon === 'compass'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/></svg>
-          <svg v-else-if="step.icon === 'layout'" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="8" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>
-          <svg v-else-if="step.icon === 'code'" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/></svg>
-          <svg v-else-if="step.icon === 'rocket'" viewBox="0 0 24 24"><path d="M5 14c-1.4 1-2.1 3-2 5 2 .1 4-.6 5-2m-2-3 7-7a7 7 0 0 1 7-2 7 7 0 0 1-2 7l-7 7-5-5Z"/><circle cx="15" cy="9" r="1.5"/><path d="m9 15-1 4m-3-7-4 1"/></svg>
-          <svg v-else viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01M4 8h2m12 0h2M4 16h2m12 0h2"/></svg>
+          <svg viewBox="0 0 32 32">
+            <g v-if="step.icon === 'search'">
+              <circle cx="13" cy="13" r="10"/>
+              <path d="m20 20 9 9M7.5 11l2-2"/>
+            </g>
+            <g v-else-if="step.icon === 'knight'">
+              <path d="M8 21C3 10 10 3 17 3V1l3 3 6 6q2 4-2 4l-7-1c0 4 6 4 6 11M7 24h18v5H6v-2"/>
+              <circle cx="18" cy="8" r="1" fill="currentColor" stroke="none"/>
+            </g>
+            <g v-else-if="step.icon === 'layers'">
+              <path d="M3 9 16 3l13 6-13 6Z" fill="currentColor"/>
+              <path d="m6 15-3 1 13 6 13-6-3-1M6 22l-3 1 13 6 13-6-3-1"/>
+            </g>
+            <g v-else>
+              <path d="m4 16 8-7 5 3 10-10m-6 0h6v6"/>
+              <path d="M3 30v-8h6v8zm10 0V18h6v12zm10 0V12h6v18z" fill="currentColor" stroke="none"/>
+            </g>
+          </svg>
         </div>
-        <div class="process-step-meta"><span>STEP {{ step.number }}</span><i v-if="step.ongoing">ONGOING</i></div>
+        <span class="process-number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
         <h3>{{ step.title }}</h3>
         <p>{{ step.description }}</p>
-      </article>
-    </div>
-
-    <footer class="process-footer reveal" data-reveal>
-      <p>Every project starts with understanding what matters to you.</p>
-      <a href="#quick-links">Explore our services <span aria-hidden="true">→</span></a>
-    </footer>
+        <span v-if="index < steps.length - 1" class="process-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+        </span>
+        <span class="process-node" aria-hidden="true"></span>
+      </li>
+    </ol>
   </section>
 </template>

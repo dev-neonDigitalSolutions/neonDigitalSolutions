@@ -1,14 +1,9 @@
 ﻿<script setup>
+import { clients } from '../data/clients.js'
 import TrustedBrands from './TrustedBrands.vue'
 
 defineEmits(['contact', 'works'])
 
-const clients = [
-  { name: 'Shithilota', file: 'shithilota.png', mark: 'shithilota' },
-  { name: 'EK International', file: 'ek_international.png', mark: 'ek' },
-  { name: 'PIISC', file: 'piisc-transparent.png' },
-  { name: 'Gadget Tango', file: 'gadget-transparent.png', mark: 'gadget' },
-]
 </script>
 
 <template>
@@ -37,15 +32,6 @@ const clients = [
   color: var(--agency-white);
   font-family: var(--agency-font);
   text-align: center;
-}
-.agency-hero::before {
-  content: '';
-  position: absolute;
-  inset: -96px 0 0;
-  z-index: -1;
-  background: radial-gradient(circle, rgb(193 240 0 / 12%) .8px, transparent 1px) center / 24px 24px,
-    radial-gradient(ellipse 62% 54% at 50% 40%, #0c3924, transparent), var(--agency-bg);
-  mask-image: linear-gradient(black 93%,transparent);
 }
 .hero-inner { max-width: 1320px; margin: auto }
 .hero-badge {

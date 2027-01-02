@@ -3,17 +3,12 @@ import { computed, ref } from 'vue'
 import { portfolioProjects, portfolioFilters } from '../data/portfolio.js'
 import './PortfolioPage.css'
 
-const props = defineProps({ services: { type: Array, required: true } })
-const emit = defineEmits(['select', 'open-project', 'select-home'])
+const emit = defineEmits(['open-project', 'select-home'])
 const selectedFilter = ref('All work')
 const visibleProjects = computed(() => selectedFilter.value === 'All work'
   ? portfolioProjects
   : portfolioProjects.filter((project) => project.category === selectedFilter.value))
 
-function selectService(project) {
-  const service = props.services.find((item) => item.slug === project.service)
-  if (service) emit('select', service)
-}
 </script>
 
 <template>
@@ -39,20 +34,20 @@ function selectService(project) {
 
     <TransitionGroup name="portfolio-card" tag="div" class="portfolio-grid">
       <article v-for="project in visibleProjects" :key="project.number" class="portfolio-card">
-        <div class="portfolio-browser">
-          <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span><b></b> NEON PROJECT · {{ project.number }}</span></div>
-          <div class="portfolio-art"><img :src="project.image" :alt="project.title + ' screenshot preview'" loading="lazy" /></div>
-        </div>
-        <div class="portfolio-card-body">
-          <span class="portfolio-category">{{ project.category }}</span>
-          <h2>{{ project.title }}</h2>
-          <p>{{ project.description }}</p>
-          <ul aria-label="Project capabilities"><li v-for="tag in project.tags" :key="tag">{{ tag }}</li></ul>
-          <div class="portfolio-card-footer">
-            <a :href="'/works/' + project.slug" @click.prevent="emit('open-project', project)">View project <span aria-hidden="true">↗</span></a>
-            <a class="portfolio-service-link" :href="'/services/' + project.service" @click.prevent="selectService(project)">Related service</a>
+        <a :href="'/works/' + project.slug" :aria-label="'View case study: ' + project.shortTitle"
+          @click.prevent="emit('open-project', project)">
+          <div class="portfolio-art" :class="{ dashboard: project.service === 'software-development' }" aria-hidden="true">
+            <div class="portfolio-screen">
+              <img :src="project.image" alt="" loading="lazy" decoding="async" />
+            </div>
           </div>
-        </div>
+          <div class="portfolio-card-body">
+            <span class="portfolio-category">{{ project.category }}</span>
+            <h2>{{ project.shortTitle }}</h2>
+            <p>{{ project.showcaseDescription }}</p>
+            <span class="portfolio-case-link">View Case Study <span aria-hidden="true">&rarr;</span></span>
+          </div>
+        </a>
       </article>
     </TransitionGroup>
   </section>

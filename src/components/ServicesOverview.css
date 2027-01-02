@@ -8,7 +8,6 @@
   font-family: var(--agency-font);
 }
 .services-overview-intro { text-align:center; margin-bottom:48px }
-.services-overview-intro .home-section-label { text-transform:uppercase; letter-spacing:.06em }
 .services-overview-intro h2 {
   margin:20px auto 14px;
   font-size:clamp(36px,5vw,72px);
@@ -98,12 +97,14 @@
   gap:26px;
   margin-top:52px;
   padding:28px 4%;
-  border:1px solid #46935e;
+  border:1px solid #295039;
   border-radius:23px;
-  background:linear-gradient(145deg,#10341d,#011a10);
+  background:radial-gradient(ellipse 45% 160% at 0% 50%,#0b2416,transparent),#020c08;
+  box-shadow:inset 0 1px 0 #ffffff06,0 10px 28px #0003;
 }
-.services-project svg { width:66px; height:66px; padding:12px; border-color:#325707 }
-.services-project div { border-left:1px solid #94ab22; padding-left:26px }
+.services-project svg { width:66px; height:66px; padding:12px; border-color:#42651b; background:#06160c }
+.services-project div { border-left:1px solid #547024; padding-left:26px }
+.services-project p { color:#bdcec3 }
 .services-project h3 { margin:0 0 4px }
 .services-project a { margin:0 0 0 auto; padding:16px 36px; white-space:nowrap }
 .services-overview a:focus-visible { outline:3px solid white; outline-offset:4px }
@@ -114,16 +115,18 @@
 .featured:is(:hover,:focus-visible) li { background:#c1f0000d }
 .featured:is(:hover,:focus-visible) .service-card-link,.services-project a:is(:hover,:focus-visible) { background:#d5ff35; box-shadow:0 5px 22px #c1f00026 }
 @media(max-width:960px) {
-  .services-overview { width:90% }
-  .services-card-grid { grid-template-columns:1fr }
-  .service-illustration { max-width:200px }
-  .service-feature-art { max-width:380px }
   .services-project { flex-wrap:wrap; gap:16px; margin-top:32px }
   .services-project svg { width:48px; height:48px; padding:8px }
   .services-project div { flex:1 1 250px; padding-left:16px }
   .services-project a { margin:0 }
+  .services-overview { width:90% }
+  .services-card-grid { grid-template-columns:1fr }
+  .service-illustration { max-width:200px }
+  .service-feature-art { max-width:380px }
 }
 @media(max-width:560px) {
+  .services-project { padding:22px; flex-direction:column; text-align:center }
+  .services-project div { flex:auto; border:0; padding:0 }
   .services-overview-intro { margin-bottom:30px }
   .service-card,.service-card.featured { padding:20px }
   .service-illustration { width:108px; top:5px; transform:none; right:16px }
@@ -132,8 +135,6 @@
   .service-feature-art { width:60%; max-height:110px }
   .featured li { padding:6px 10px }
   .featured .service-card-link { padding:14px 17px }
-  .services-project { padding:22px; flex-direction:column; text-align:center }
-  .services-project div { flex:auto; border:0; padding:0 }
 }
 @media(prefers-reduced-motion:reduce) {
   .services-overview * { transition:none !important }

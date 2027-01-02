@@ -1,4 +1,5 @@
 ﻿<script setup>
+import SectionAction from './SectionAction.vue'
 import { portfolioProjects } from '../data/portfolio.js'
 import './WorkShowcase.css'
 
@@ -14,7 +15,7 @@ const selectedWork = [
 <template>
   <section id="our-work" class="work-showcase" aria-labelledby="work-showcase-title">
     <header class="reveal" data-reveal>
-      <span class="home-section-label">Selected Work</span>
+      <span class="home-section-label">Our Works</span>
       <h2 id="work-showcase-title">Projects, Case Studies and <em>Business Outcomes.</em></h2>
       <p>A closer look at how we turn strategy, design and technology into real business growth for our clients.</p>
     </header>
@@ -45,8 +46,6 @@ const selectedWork = [
         </a>
       </article>
     </div>
-    <div class="work-more">
-      <a href="/works" @click.prevent="emit('view-portfolio')">View All Projects <i aria-hidden="true">&rarr;</i></a>
-    </div>
+    <SectionAction href="/works" @navigate="emit('view-portfolio')">Explore More Work</SectionAction>
   </section>
 </template>

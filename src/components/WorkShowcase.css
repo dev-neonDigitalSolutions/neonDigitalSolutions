@@ -11,7 +11,6 @@
   font-family:var(--agency-font);
 }
 .work-showcase header { text-align:center; margin-bottom:36px }
-.work-showcase .home-section-label { text-transform:uppercase; letter-spacing:.04em; font-size:15px }
 .work-showcase h2 { margin:18px auto; font-size:clamp(34px,4.3vw,62px); line-height:1.06; letter-spacing:-.045em; font-weight:850; text-wrap:balance }
 .work-showcase h2 em { display:block; font-size:1.05em; font-style:normal; color:var(--lime) }
 .work-showcase p { margin:0; line-height:1.45; color:#e0e9e3; text-wrap:pretty }
@@ -129,15 +128,10 @@
 .work-copy li:first-child { padding-left:0 }
 .work-copy li+li { border-left:1px solid #64803c }
 .work-copy svg { width:24px; stroke:var(--lime); fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
-.work-link,.work-more a { display:inline-flex; align-items:center; gap:15px; font-weight:700 }
+.work-link { display:inline-flex; align-items:center; gap:15px; font-weight:700 }
 .work-link { color:var(--lime); margin-top:auto; padding-top:20px }
 .work-feature .work-link { padding:14px 24px; color:#061909; background:var(--lime); border-radius:40px; transition:background .25s,box-shadow .25s }
 .work-showcase i { font:normal 23px/1 var(--agency-font); transition:transform .25s }
-.work-more { display:flex; align-items:center; justify-content:center; gap:24px; margin:44px auto 0; font-size:18px }
-.work-more::before,.work-more::after { content:''; height:1px; flex:0 1 200px; background:linear-gradient(90deg,transparent,#92ac98) }
-.work-more::after { transform:scaleX(-1) }
-.work-more a { padding:10px 0; white-space:nowrap; transition:color .25s }
-.work-more i,.work-more a:hover { color:var(--lime) }
 .work-showcase a:focus-visible { outline:3px solid white; outline-offset:4px }
 .work-tile:is(:hover,:focus-visible) { border-color:var(--lime); box-shadow:0 14px 36px #0006,0 0 24px #c1f00010 }
 .work-feature a:is(:hover,:focus-visible) .work-link { background:#ddff4d; box-shadow:0 6px 20px #b5e60030 }
@@ -159,7 +153,6 @@
   .work-feature .work-device { width:78%; transform:perspective(720px) rotateX(8deg) }
   .work-feature p { max-width:none }
   .work-copy li { font-size:13px }
-  .work-more { gap:12px; margin-top:24px }
 }
 @media(prefers-reduced-motion:reduce) {
   .work-showcase * { transition:none }
