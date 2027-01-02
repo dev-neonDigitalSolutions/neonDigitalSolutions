@@ -1,4 +1,5 @@
 <script setup>
+import { portfolioProjects } from '../data/portfolio.js'
 import './PortfolioDetailPage.css'
 
 const props = defineProps({ project: { type: Object, required: true }, services: { type: Array, required: true } })
@@ -14,13 +15,13 @@ function selectService() {
   <section class="portfolio-detail-page" aria-labelledby="portfolio-detail-title">
     <nav class="portfolio-detail-breadcrumb" aria-label="Breadcrumb">
       <a href="/" @click.prevent="emit('back', 'home')">Home</a><span>/</span>
-      <a href="/portfolio" @click.prevent="emit('back', 'portfolio')">Portfolio</a><span>/</span>
+      <a href="/works" @click.prevent="emit('back', 'portfolio')">Works</a><span>/</span>
       <span aria-current="page">{{ project.title }}</span>
     </nav>
 
     <div class="portfolio-detail-layout">
       <div class="portfolio-detail-art">
-        <span class="portfolio-detail-index">PROJECT {{ project.number }} / 03</span>
+        <span class="portfolio-detail-index">PROJECT {{ project.number }} / {{ String(portfolioProjects.length).padStart(2, '0') }}</span>
         <img class="portfolio-detail-image" :src="project.image" :alt="project.title + ' project preview'" />
       </div>
       <article class="portfolio-detail-copy">

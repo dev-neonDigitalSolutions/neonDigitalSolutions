@@ -9,7 +9,7 @@ const members = [
   },
   {
     name: 'Aulad Hossen',
-    role: 'Co-Founder & Full-Stack Engineer',
+    role: ' Lead Full-Stack Engineer',
     image: '/images/team/aulad_hossen_Technical_Director_& _Full-Stack _Engineer.jpg',
   },
   {

@@ -14,7 +14,7 @@ const steps = [
 <template>
   <section id="how-we-work" class="process-section" aria-labelledby="process-title">
     <header class="process-heading reveal" data-reveal>
-      <span class="process-kicker">HOW WE WORK</span>
+      <span class="home-section-label">How We Work</span>
       <h2 id="process-title">Simple steps, from<br /><em>idea to growth.</em></h2>
       <p>Clear collaboration, thoughtful work, and a steady path from your first idea to launch and beyond.</p>
     </header>

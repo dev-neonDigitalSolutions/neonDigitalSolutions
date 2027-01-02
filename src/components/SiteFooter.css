@@ -1,4 +1,4 @@
-.site-footer{position:relative;z-index:2;padding:43px 5.8% 15px;border-top:1px solid rgba(181,230,0,.11);background:radial-gradient(ellipse at 13% 17%,rgba(181,230,0,.045),transparent 24%),radial-gradient(ellipse at 75% 0%,rgba(0,85,48,.075),transparent 38%),#030604;color:var(--color-white)}
+.site-footer{position:relative;z-index:2;padding:43px 5.8% 15px;border-top:1px solid rgba(181,230,0,.06);background:transparent;color:var(--color-white)}
 .footer-main{display:grid;width:min(1500px,100%);grid-template-columns:1.08fr .94fr .94fr 1fr;gap:clamp(30px,5.4vw,88px);margin:0 auto;padding:0 0 42px}
 .footer-brand-column{max-width:350px}
 .footer-brand{display:inline-block;color:#f5f8ee;font-family:'Plus Jakarta Sans','DM Sans',sans-serif;font-size:23px;font-weight:800;letter-spacing:-.055em}

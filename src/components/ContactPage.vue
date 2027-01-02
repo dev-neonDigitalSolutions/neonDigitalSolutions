@@ -1,4 +1,5 @@
 <script setup>
+import FaqAccordion from './FaqAccordion.vue'
 import { computed, ref } from 'vue'
 import './ContactPage.css'
 
@@ -113,7 +114,7 @@ const questions = [
 
     <section class="contact-faq" aria-labelledby="faq-title">
       <div class="contact-faq-intro"><span class="contact-kicker"><i></i> FAQ</span><h2 id="faq-title">Questions, <em>answered.</em></h2><p>Everything you need to know about working with us. Can’t find your answer? Just ask.</p><div class="faq-contact-card"><strong>Still have a question?</strong><span>We reply within one business day.</span><a href="mailto:info@example.com">✉ &nbsp;info@example.com</a><a href="tel:+8801000000000">⌕ &nbsp;+880 1XXX-XXXXXX</a></div></div>
-      <div class="contact-faq-list"><details v-for="item in questions" :key="item.question"><summary>{{ item.question }}<span aria-hidden="true"></span></summary><p>{{ item.answer }}</p></details></div>
+      <FaqAccordion :questions="questions" />
     </section>
   </div>
 </template>

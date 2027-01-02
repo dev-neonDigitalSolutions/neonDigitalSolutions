@@ -113,7 +113,7 @@ onUnmounted(stopRotation)
     <div class="why-layout">
       <div class="why-left">
         <div class="why-intro">
-          <span class="why-eyebrow"><i></i> Why Neon</span>
+          <span class="home-section-label">Why Neon</span>
           <h2 id="why-title">Why growing brands<br /><em>choose Neon</em></h2>
           <p>We bring strategy, creativity, and technology together to help businesses build a stronger digital presence and grow with confidence.</p>
         </div>

@@ -1,5 +1,5 @@
-.team-section{position:relative;isolation:isolate;overflow:hidden;padding:108px 5.5% 88px;color:#f7f9f5;background:radial-gradient(ellipse at 0% 0%,rgba(181,230,0,.15),transparent 29%),radial-gradient(ellipse at 100% 88%,rgba(181,230,0,.14),transparent 27%),linear-gradient(180deg,#04130c 0%,#03110a 100%)}
-.team-section:before{position:absolute;z-index:-1;inset:0;background-image:radial-gradient(rgba(181,230,0,.4) 1px,transparent 1.5px);background-size:25px 25px;mask-image:linear-gradient(90deg,#000,transparent 26%,transparent 74%,#000);opacity:.5;content:'';pointer-events:none}
+.team-section{position:relative;isolation:isolate;overflow:hidden;padding:108px 5.5% 88px;color:#f7f9f5;background:transparent}
+.team-section:before{display:none}
 .team-heading{display:flex;flex-direction:column;align-items:center;margin:0 auto 48px;text-align:center}
 .team-kicker{display:inline-flex;min-height:48px;align-items:center;gap:16px;padding:0 25px;border:1.5px solid #b5e600;border-radius:30px;background:rgba(3,17,10,.72);font-size:21px;font-weight:500}
 .team-kicker i{width:15px;height:15px;border-radius:50%;background:#b5e600;box-shadow:0 0 0 6px rgba(181,230,0,.11)}

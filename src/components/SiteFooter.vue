@@ -41,7 +41,7 @@ function subscribe() {
         <h2>Quick Links</h2>
         <a href="/" @click.prevent="emit('home')">Home</a>
         <a href="/#our-services" @click.prevent="emit('section', 'our-services', 'Our Services')">Our Services</a>
-        <a href="/portfolio" @click.prevent="emit('portfolio')">Works</a>
+        <a href="/works" @click.prevent="emit('portfolio')">Works</a>
         <a href="/#our-team" @click.prevent="emit('section', 'our-team', 'Our Team')">Our Team</a>
         <a href="/#testimonials" @click.prevent="emit('section', 'testimonials', 'Testimonial')">Testimonial</a>
         <a href="/#faq" @click.prevent="emit('section', 'faq', 'FAQ')">FAQ</a>
